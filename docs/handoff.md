@@ -4,8 +4,8 @@
 - Vision, roadmap, constitution 1.0.0, feature 1 spec, plan and tasks
 - Feature 1 phases 1 to 3: setup, foundation and US1 (first-time setup and sign-in).
   Sign-in was walked through against `runserver`.
-- Feature 1 phase 4: US2 (clients and roles, T046 to T056). 299 tests and ruff pass, run on
-  PostgreSQL 16 (18 was not available where this phase was built; CI uses 18). The route
+- Feature 1 phase 4: US2 (clients and roles, T046 to T056). 299 tests and ruff pass on
+  PostgreSQL 18 (re-run on the development PC before committing). The route
   matrix (`tests/isolation/test_route_matrix.py`) was checked by breaking separation on
   purpose: it failed as it should. SC-002 server time for a client plus a user is 0.16 s;
   the pages have not yet been walked through by hand against `runserver`.
@@ -15,6 +15,7 @@
   have never run, so they are unchecked. `docker compose config` accepts the files; Docker's
   engine was not running on the development PC. A push (CI), or starting Docker Desktop,
   is what checks them.
+- Docker's engine was still not running when Phase 4 was committed.
 - Nothing has been pushed.
 
 ## Next
