@@ -1,0 +1,28 @@
+# Contract: web routes
+
+Server-rendered pages; HTMX requests use the same routes and checks. No JSON API in this feature. Views call a service layer that does the permission check, so later entry points (FR-016) reuse it.
+
+| Route | Purpose | Who |
+|---|---|---|
+| `/login`, `/logout` | password, then second factor | anyone / signed in |
+| `/mfa/setup`, `/mfa/verify` | enrol, enter code or recovery code | after password |
+| `/account` | change own password, new recovery codes | signed in |
+| `/users`, `/users/new`, `/users/<id>` | create, disable, reset, assign roles | Platform Admin, Client Admin (limited) |
+| `/clients`, `/clients/<id>` | list and view | assigned users |
+| `/clients/new`, `/clients/<id>/archive`, `/clients/<id>/remove` | lifecycle | Platform Admin |
+| `/clients/<id>/rename` | rename | Platform Admin, Client Admin |
+| `/clients/<id>/credentials[/new \| /<cid>/replace \| /<cid>/delete]` | credentials | view: all assigned; change: Engineer and above |
+| `/audit`, `/audit/export.csv` | filter by user, client, action, time; export | Platform Admin, Client Admin |
+| `/healthz` | database and key check; returns no data | anyone |
+
+The permission table is in the [data model](../data-model.md).
+
+## Rules for every route
+- Deny by default: a route with no declared permission is refused, and a test fails.
+- No access to a client or its records: `404`, the same as if it did not exist.
+- Access to the client but not the action: `403`.
+- Changes are `POST` with a CSRF token.
+- A user without a confirmed second factor can reach only `/mfa/setup` and `/logout`.
+- No response, form or export ever contains a saved secret.
+- CSV export neutralises cells that a spreadsheet would read as formulas.
+- Every request is audited, including `/healthz` failures; successful health checks are not recorded, as they come from the server itself.

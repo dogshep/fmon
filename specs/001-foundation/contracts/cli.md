@@ -1,0 +1,12 @@
+# Contract: server console commands
+
+Run as `docker compose run --rm app fmon <command>`. Each is audited with actor `console`. Secrets are prompted for, never passed as arguments. Exit code 0 on success, non-zero with a reason otherwise.
+
+| Command | Does |
+|---|---|
+| `generate-key` | print a new encryption key; stores nothing |
+| `create-admin` | create the first platform administrator and first client; refused once any user exists |
+| `reset-mfa <email>` | remove a second factor and end sessions |
+| `unlock <email>` | clear a sign-in block |
+| `check-key` | verify the key against stored data; runs before the web server starts |
+| `rotate-key` | re-encrypt everything with the first key in the key file |

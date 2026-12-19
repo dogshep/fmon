@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: ci-only-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      # Throwaway database that exists only for this run.
+      DATABASE_URL: postgres://postgres:ci-only-password@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v7
+      # Steps below start running once the first code adds pyproject.toml.
+      - uses: astral-sh/setup-uv@v10.4.2
+        if: hashFiles('pyproject.toml') != ''
+        with:
+          python-version: "3.13"
+      - name: Install
+        if: hashFiles('pyproject.toml') != ''
+        run: uv sync --locked
+      - name: Lint
+        if: hashFiles('pyproject.toml') != ''
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: Test
+        if: hashFiles('pyproject.toml') != ''
+        run: uv run pytest
