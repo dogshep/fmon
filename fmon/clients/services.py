@@ -10,6 +10,7 @@ from django.db import IntegrityError, transaction
 
 from fmon import scope
 from fmon.audit.record import record
+from fmon.credentials import services as credentials
 
 from . import permissions
 from .models import ACTIVE, ARCHIVED, REMOVED, Client, RoleAssignment
@@ -114,10 +115,14 @@ def remove(user, client, confirm_name):
         raise ClientError("Archive the client before removing it.")
     if (confirm_name or "").strip() != client.name:
         raise ClientError("Type the client's name exactly to confirm.")
+    credentials_deleted = credentials.delete_all(user, client)
     deleted, _ = RoleAssignment.objects.filter(client=client).delete()
     client.status = REMOVED
     client.save(update_fields=["status"])
-    details = {"role_assignments_deleted": deleted}
+    details = {
+        "role_assignments_deleted": deleted,
+        "credentials_deleted": credentials_deleted,
+    }
     record("client.removed", "success", actor=user, client=client, target=client, details=details)
 
 

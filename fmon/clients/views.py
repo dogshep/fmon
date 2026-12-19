@@ -4,6 +4,7 @@ from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods, require_POST
 
 from fmon.access import SIGNED_IN, access
+from fmon.credentials import services as credential_services
 
 from . import permissions as p
 from . import services
@@ -116,5 +117,6 @@ def client_remove(request, client_id):
         "client": client,
         "error": error,
         "assignments": services.assignments(request.user, client),
+        "credentials": credential_services.listing(request.user, client),
     }
     return render(request, "clients/remove.html", context)

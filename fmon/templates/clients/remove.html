@@ -5,6 +5,7 @@
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
   <p>This cannot be undone. Removing the client deletes:</p>
   <ul>
+    {% for credential in credentials %}<li>Credential: {{ credential.name }}</li>{% endfor %}
     <li>{{ assignments|length }} role assignment{{ assignments|length|pluralize }}</li>
   </ul>
   <p>The client's audit history is kept.</p>

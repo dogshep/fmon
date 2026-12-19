@@ -3,6 +3,8 @@
 import pytest
 
 from fmon.clients.models import Client, RoleAssignment
+from fmon.credentials import services as credentials
+from fmon.credentials.models import Credential
 from fmon.scope import platform_scope
 from tests.accounts.helpers import enrol, entries
 
@@ -130,11 +132,35 @@ def test_remove_deletes_roles_and_keeps_the_row_and_its_history(admin, users, cl
         assert not RoleAssignment.objects.filter(client=a).exists()
         assert Client.objects.filter(pk=a.pk).exists()
     [entry] = entries("client.removed")
-    assert (entry.client_id, entry.details) == (a.pk, {"role_assignments_deleted": 3})
+    assert (entry.client_id, entry.details) == (
+        a.pk,
+        {"role_assignments_deleted": 3, "credentials_deleted": 0},
+    )
     assert len(entries("client.archived")) == 1
     # Gone for everyone, and the name can be used again.
     assert admin.get(f"/clients/{a.pk}").status_code == 404
     assert admin.post("/clients/new", {"name": "Alder Dental"}).status_code == 302
+
+
+def test_remove_deletes_credentials_and_says_so_first(admin, users, clients):
+    a, b = clients
+    with platform_scope():
+        for client in (a, b):
+            credentials.add(
+                users["platform_admin"],
+                client,
+                name=f"Token of {client.name}",
+                type="api_token",
+                secret="invented-token",
+            )
+    admin.post(f"/clients/{a.pk}/archive")
+    assert b"Token of Alder Dental" in admin.get(f"/clients/{a.pk}/remove").content
+    admin.post(f"/clients/{a.pk}/remove", {"confirm_name": "Alder Dental"})
+    with platform_scope():
+        assert [c.client_id for c in Credential.objects.all()] == [b.pk]
+    assert [e.client_id for e in entries("credential.deleted")] == [a.pk]
+    [entry] = entries("client.removed")
+    assert entry.details["credentials_deleted"] == 1
 
 
 @pytest.mark.parametrize("role", ["client_admin", "engineer", "viewer"])
