@@ -195,9 +195,9 @@ Uses only Phase 2 and US1 to run; client and credential entries appear once US2 
 
 - [X] T074 [P] Complete `docs/install.md`: upgrades, key backup and rotation (FR-011), database backup, lost second factor, forgotten password and lockout commands, certificates for public and private host names (FR-017)
 - [X] T075 [P] Write `tests/security/test_headers.py` and set in `fmon/settings.py`: a Content Security Policy allowing only own static files, no framing, `nosniff`, referrer policy, HSTS
-- [ ] T076 [P] Write `tests/security/test_no_secrets_in_repo.py`: tracked files contain no key file, `.env` or private key block
-- [ ] T077 [P] Update `README.md` (status, how to install, how to run tests) and `CONTRIBUTING.md` (local setup with `uv`)
-- [ ] T078 [P] Add an `Added` entry for the foundation to `CHANGELOG.md`
+- [X] T076 [P] Write `tests/security/test_no_secrets_in_repo.py`: tracked files contain no key file, `.env` or private key block
+- [X] T077 [P] Update `README.md` (status, how to install, how to run tests) and `CONTRIBUTING.md` (local setup with `uv`)
+- [X] T078 [P] Add an `Added` entry for the foundation to `CHANGELOG.md`
 - [ ] T079 Review every route in `fmon/*/urls.py` against contracts/web.md and every name in contracts/audit-events.md; fix differences in code or contract
 - [ ] T080 Run the full test suite, including `slow`, and both ruff checks
 - [ ] T081 Update `.github/workflows/ci.yml` if `slow` tests need their own step or timeout
