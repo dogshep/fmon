@@ -5,13 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}FMON{% endblock %} · FMON</title>
   <link rel="stylesheet" href="{% static 'fmon.css' %}">
+  {% block head %}{% endblock %}
 </head>
 <body>
   <header>
     <span class="brand">FMON</span>
     <nav aria-label="Main">{% block nav %}{% if user.is_authenticated %}
       <a href="{% url 'clients' %}">Clients</a>
-      {% if nav_users %}<a href="{% url 'users' %}">Users</a>{% endif %}
+      {% if nav_users %}<a href="{% url 'users' %}">Users</a>
+      <a href="{% url 'audit' %}">Audit</a>{% endif %}
       <a href="{% url 'account' %}">Account</a>
       {% include "accounts/sign_out.html" %}
     {% endif %}{% endblock %}</nav>

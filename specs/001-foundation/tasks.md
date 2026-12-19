@@ -176,15 +176,15 @@ Uses only Phase 2 and US1 to run; client and credential entries appear once US2 
 
 ### Tests
 
-- [ ] T067 [P] [US4] Write `tests/audit/test_search_export.py`: each filter alone and combined; Platform Admin sees all, Client Admin only administered clients, Engineer and Viewer get 403; filtering on another client's ID reveals nothing; CSV columns exactly `occurred_at (UTC), actor, client, action, target, outcome, source_ip, request_id, details`; cells starting with `=`, `+`, `-`, `@`, tab or carriage return are neutralised; export records `audit.exported`; a saved credential's secret is not in the export (SC-004, left over from T057)
+- [X] T067 [P] [US4] Write `tests/audit/test_search_export.py`: each filter alone and combined; Platform Admin sees all, Client Admin only administered clients, Engineer and Viewer get 403; filtering on another client's ID reveals nothing; CSV columns exactly `occurred_at (UTC), actor, client, action, target, outcome, source_ip, request_id, details`; cells starting with `=`, `+`, `-`, `@`, tab or carriage return are neutralised; export records `audit.exported`; a saved credential's secret is not in the export (SC-004, left over from T057)
 - [ ] T068 [P] [US4] Write `tests/audit/test_search_performance.py` marked `slow`: insert 1,000,000 invented entries over 100 clients; each filtered search page returns in under 3 seconds (SC-006)
 - [ ] T069 [P] [US4] Write `tests/audit/test_coverage.py`: walk every acceptance scenario in spec.md and assert each action is found through the search (SC-005); no route changes or deletes an entry
 
 ### Implementation
 
-- [ ] T070 [US4] Implement `fmon/audit/services.py`: permission check, filters by user, client, action and time (UTC), newest first, paged without counting the whole table
-- [ ] T071 [US4] Implement `/audit` in `fmon/audit/views.py`, `urls.py`, `fmon/templates/audit/`, paging and filtering with HTMX over the same route and checks; filter choices list only what the administrator may see
-- [ ] T072 [US4] Implement `/audit/export.csv` in `fmon/audit/views.py` and `fmon/audit/export.py`: streamed, opening its own transaction and setting the scope again (the request's has ended), with formula neutralising
+- [X] T070 [US4] Implement `fmon/audit/services.py`: permission check, filters by user, client, action and time (UTC), newest first, paged without counting the whole table
+- [X] T071 [US4] Implement `/audit` in `fmon/audit/views.py`, `urls.py`, `fmon/templates/audit/`, paging and filtering with HTMX over the same route and checks; filter choices list only what the administrator may see
+- [X] T072 [US4] Implement `/audit/export.csv` in `fmon/audit/views.py` and `fmon/audit/export.py`: streamed, opening its own transaction and setting the scope again (the request's has ended), with formula neutralising
 - [ ] T073 [US4] Add indexes or query changes in a new `fmon/audit/migrations/` file only if T068 fails; add the audit routes to `tests/isolation/test_route_matrix.py`; run `uv run pytest` and ruff
 
 **Checkpoint**: all four stories work.

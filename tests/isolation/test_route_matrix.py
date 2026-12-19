@@ -51,6 +51,8 @@ ROUTES = {
     "credential_new": ("client", {"GET": WRITERS, "POST": WRITERS}),
     "credential_replace": ("credential", {"GET": WRITERS, "POST": WRITERS}),
     "credential_delete": ("credential", {"GET": WRITERS, "POST": WRITERS}),
+    "audit": (None, {"GET": ADMINS | {"other"}}),
+    "audit_export": (None, {"GET": ADMINS | {"other"}}),
 }
 # Who may open account pages at all. Everyone else is refused before any lookup.
 USER_ADMINS = {"platform_admin", "client_admin", "other"}
@@ -143,6 +145,13 @@ def role_on(role, which):
     return role if which == "a" and role in ON_A else None
 
 
+def text_of(response):
+    """The body, including a streamed one such as the CSV export."""
+    if response.streaming:
+        return b"".join(response.streaming_content).decode(errors="replace")
+    return response.content.decode(errors="replace")
+
+
 def normalised(response):
     body = response.content.decode(errors="replace")
     return response.status_code, re.sub(r'value="[A-Za-z0-9]{64}"', "", body)
@@ -188,7 +197,7 @@ def check(world, browser, name, method, role):
             assert response.status_code < 500
         else:
             assert response.status_code == 403, method
-        body = response.content.decode(errors="replace")
+        body = text_of(response)
         assert [text for text in hidden if text in body] == []
         return
 
@@ -210,6 +219,6 @@ def check(world, browser, name, method, role):
         if want in (404, 405) or (want == 403 and kind == "user" and role not in USER_ADMINS):
             # Identical to something that does not exist.
             assert normalised(response) == normalised(missing)
-        body = response.content.decode(errors="replace")
+        body = text_of(response)
         assert [text for text in hidden if text in body] == []
     assert [text for text in hidden if text in missing.content.decode(errors="replace")] == []

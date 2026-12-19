@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Audit log{% endblock %}
+{% block head %}
+  <meta name="htmx-config" content='{"includeIndicatorStyles": false, "historyCacheSize": 0}'>
+  <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
+{% endblock %}
+{% block content %}
+  {# Filtering and paging load over the same routes. Entries are not kept in the browser. #}
+  <div id="audit" hx-boost="true" hx-history="false">
+    <h1>Audit log</h1>
+    <form method="get" action="{% url 'audit' %}">
+      <label for="user">User (email, or "console")</label>
+      <input id="user" name="user" list="people" value="{{ given.user }}" autocomplete="off">
+      <datalist id="people">
+        {% for person in people %}<option value="{{ person.email }}">{% endfor %}
+      </datalist>
+
+      <label for="client">Client</label>
+      <select id="client" name="client">
+        <option value="">Any</option>
+        {% for client in clients %}
+          <option value="{{ client.pk }}"{% if given.client == client.pk|stringformat:"s" %} selected{% endif %}>{{ client.name }}{% if client.status != "active" %} ({{ client.status }}){% endif %}</option>
+        {% endfor %}
+      </select>
+
+      <label for="action">Action</label>
+      <select id="action" name="action">
+        <option value="">Any</option>
+        {% for name in actions %}
+          <option{% if given.action == name %} selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select>
+
+      <label for="since">From (UTC)</label>
+      <input id="since" name="since" value="{{ given.since }}" placeholder="YYYY-MM-DD HH:MM">
+      <label for="until">To (UTC, included)</label>
+      <input id="until" name="until" value="{{ given.until }}" placeholder="YYYY-MM-DD HH:MM">
+      <button type="submit">Filter</button>
+    </form>
+
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    {% if page %}
+      <p><a href="{% url 'audit_export' %}{% if query %}?{{ query }}{% endif %}" hx-boost="false">Export as CSV</a></p>
+      {% if page.entries %}
+        <table class="audit">
+          <thead>
+            <tr><th>Time (UTC)</th><th>Actor</th><th>Client</th><th>Action</th><th>Target</th><th>Outcome</th><th>From</th><th>Details</th></tr>
+          </thead>
+          <tbody>
+            {% for entry in page.entries %}
+              <tr>
+                <td>{{ entry.occurred_at|date:"Y-m-d H:i:s" }}</td>
+                <td>{{ entry.actor_label }}</td>
+                <td>{{ entry.client_label }}</td>
+                <td>{{ entry.action }}</td>
+                <td>{{ entry.target_label }}</td>
+                <td>{{ entry.outcome }}</td>
+                <td>{{ entry.source_ip|default_if_none:"" }}</td>
+                <td>{% for name, value in entry.details.items %}{{ name }}: {{ value }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p>No entries match.</p>
+      {% endif %}
+      {% if page.older %}
+        <p><a href="{% url 'audit' %}?{% if query %}{{ query }}&amp;{% endif %}before={{ page.older|urlencode:'' }}">Older entries</a></p>
+      {% endif %}
+    {% endif %}
+  </div>
+{% endblock %}

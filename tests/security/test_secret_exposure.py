@@ -1,6 +1,6 @@
 """A saved secret appears nowhere but, encrypted, in its own row (SC-004).
 
-The CSV export does not exist yet; its test (T067) has to cover it.
+The CSV export is covered in tests/audit/test_search_export.py.
 """
 
 import base64

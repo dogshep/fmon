@@ -8,4 +8,5 @@ urlpatterns = [
     path("", include("fmon.accounts.urls")),
     path("", include("fmon.clients.urls")),
     path("", include("fmon.credentials.urls")),
+    path("", include("fmon.audit.urls")),
 ]
