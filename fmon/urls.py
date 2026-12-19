@@ -7,4 +7,5 @@ urlpatterns = [
     path("healthz", views.healthz, name="healthz"),
     path("", include("fmon.accounts.urls")),
     path("", include("fmon.clients.urls")),
+    path("", include("fmon.credentials.urls")),
 ]

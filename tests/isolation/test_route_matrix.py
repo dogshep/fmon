@@ -13,6 +13,7 @@ from django.test import Client as Browser
 from django.urls import URLResolver, get_resolver
 
 from fmon.clients.models import RoleAssignment
+from fmon.credentials import services as credentials
 from fmon.scope import platform_scope
 from tests.accounts.helpers import enrol
 from tests.conftest import make_user
@@ -22,6 +23,7 @@ pytestmark = pytest.mark.django_db
 ON_A = {"platform_admin", "client_admin", "engineer", "viewer"}
 ADMINS = {"platform_admin", "client_admin"}
 PLATFORM = {"platform_admin"}
+WRITERS = {"platform_admin", "client_admin", "engineer"}
 SIGNED_IN = ON_A | {"unassigned", "other"}
 METHODS = ("GET", "POST")
 ROLES = ("platform_admin", "client_admin", "engineer", "viewer", "unassigned", "other")
@@ -45,6 +47,10 @@ ROUTES = {
     "client_restore": ("client", {"POST": PLATFORM}),
     "client_remove": ("client", {"GET": PLATFORM, "POST": PLATFORM}),
     "user": ("user", {"GET": ADMINS, "POST": ADMINS}),
+    "credentials": ("client", {"GET": ON_A}),
+    "credential_new": ("client", {"GET": WRITERS, "POST": WRITERS}),
+    "credential_replace": ("credential", {"GET": WRITERS, "POST": WRITERS}),
+    "credential_delete": ("credential", {"GET": WRITERS, "POST": WRITERS}),
 }
 # Who may open account pages at all. Everyone else is refused before any lookup.
 USER_ADMINS = {"platform_admin", "client_admin", "other"}
@@ -73,6 +79,17 @@ class World:
             RoleAssignment.objects.create(user=other, client=self.b, role="client_admin")
             RoleAssignment.objects.create(user=self.b_member, client=self.b, role="viewer")
         self.users["other"] = other
+        with platform_scope():
+            self.a_credential, self.b_credential = (
+                credentials.add(
+                    users["platform_admin"],
+                    client,
+                    name=f"Token of {client.name}",
+                    type="api_token",
+                    secret="invented-matrix-token",
+                )
+                for client in clients
+            )
 
     def browser(self, role):
         user = self.users[role]
@@ -83,9 +100,12 @@ class World:
 
     def target(self, kind, which):
         if which == "missing":
-            return uuid.uuid4()
+            return (uuid.uuid4(), uuid.uuid4()) if kind == "credential" else uuid.uuid4()
         if kind == "client":
             return (self.a if which == "a" else self.b).pk
+        if kind == "credential":
+            found = self.a_credential if which == "a" else self.b_credential
+            return found.client_id, found.pk
         return (self.a_member if which == "a" else self.b_member).pk
 
     def path(self, name, kind, target):
@@ -93,14 +113,15 @@ class World:
 
         if kind is None:
             return reverse(name)
-        return reverse(name, args=[target])
+        return reverse(name, args=target if kind == "credential" else [target])
 
     def hidden(self, role):
         """What this role must never see, as text."""
         if role == "platform_admin":
             return []
-        a_side = [self.a.name, str(self.a.pk), self.a_member.email]
-        b_side = [self.b.name, str(self.b.pk), self.b_member.email, self.users["other"].email]
+        a_side = [self.a.name, str(self.a.pk), str(self.a_credential.pk), self.a_member.email]
+        b_side = [self.b.name, str(self.b.pk), str(self.b_credential.pk)]
+        b_side += [self.b_member.email, self.users["other"].email]
         if role == "other":
             return a_side
         if role == "unassigned":
