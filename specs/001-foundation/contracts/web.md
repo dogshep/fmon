@@ -8,9 +8,9 @@ Server-rendered pages; HTMX requests use the same routes and checks. No JSON API
 | `/mfa/setup`, `/mfa/verify` | enrol, enter code or recovery code | after password |
 | `/account` | change own password, new recovery codes | signed in |
 | `/` | redirects to `/account` | signed in |
-| `/users`, `/users/new`, `/users/<id>` | create, disable, reset, set a temporary password, assign roles | Platform Admin, Client Admin (limited) |
+| `/users`, `/users/new`, `/users/<id>` | create, disable, reset, set a temporary password, assign roles; changes to `/users/<id>` are a `POST` with `action` = `disable`, `enable`, `reset`, `password`, `grant`, `change`, `revoke`, `promote` or `demote` | Platform Admin, Client Admin (limited) |
 | `/clients`, `/clients/<id>` | list and view | assigned users |
-| `/clients/new`, `/clients/<id>/archive`, `/clients/<id>/remove` | lifecycle | Platform Admin |
+| `/clients/new`, `/clients/<id>/archive`, `/clients/<id>/restore`, `/clients/<id>/remove` | lifecycle | Platform Admin |
 | `/clients/<id>/rename` | rename | Platform Admin, Client Admin |
 | `/clients/<id>/credentials[/new \| /<cid>/replace \| /<cid>/delete]` | credentials | view: all assigned; change: Engineer and above |
 | `/audit`, `/audit/export.csv` | filter by user, client, action, time; export | Platform Admin, Client Admin |
@@ -22,7 +22,7 @@ The permission table is in the [data model](../data-model.md).
 - Deny by default: a route with no declared permission is refused, and a test fails.
 - No access to a client or its records: `404`, the same as if it did not exist.
 - Access to the client but not the action: `403`.
-- Changes are `POST` with a CSRF token.
+- Changes are `POST` with a CSRF token. `/` and `/healthz` answer `GET` and `HEAD` only.
 - A user without a confirmed second factor can reach only `/mfa/setup` and `/logout`.
 - A user who must change their password can, after the second factor, reach only `/account` and `/logout`.
 - No response, form or export ever contains a saved secret.
