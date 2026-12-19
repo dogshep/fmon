@@ -26,4 +26,4 @@ Record significant, hard-to-reverse choices as short files in `docs/adr/`.
 
 Use [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`). Note user-visible changes in `CHANGELOG.md`.
 
-Contributions are licensed under GPL-3.0-or-later.
+Contributions are licensed under GPL-3.0-or-later. Only submit code and data you have the right to share, and never real client or network details.
