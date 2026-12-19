@@ -193,7 +193,7 @@ Uses only Phase 2 and US1 to run; client and credential entries appear once US2 
 
 ## Phase 7: Polish and cross-cutting
 
-- [ ] T074 [P] Complete `docs/install.md`: upgrades, key backup and rotation (FR-011), database backup, lost second factor, forgotten password and lockout commands, certificates for public and private host names (FR-017)
+- [X] T074 [P] Complete `docs/install.md`: upgrades, key backup and rotation (FR-011), database backup, lost second factor, forgotten password and lockout commands, certificates for public and private host names (FR-017)
 - [ ] T075 [P] Write `tests/security/test_headers.py` and set in `fmon/settings.py`: a Content Security Policy allowing only own static files, no framing, `nosniff`, referrer policy, HSTS
 - [ ] T076 [P] Write `tests/security/test_no_secrets_in_repo.py`: tracked files contain no key file, `.env` or private key block
 - [ ] T077 [P] Update `README.md` (status, how to install, how to run tests) and `CONTRIBUTING.md` (local setup with `uv`)
