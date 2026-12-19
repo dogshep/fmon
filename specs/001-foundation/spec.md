@@ -88,7 +88,7 @@ An administrator finds out who did what, and when.
 **Accounts and sign-in**
 
 - **FR-001**: System MUST provide one-time creation of the first administrator.
-- **FR-002**: Users MUST sign in with a local account protected by a password and a second factor.
+- **FR-002**: Users MUST sign in with multi-factor authentication: a local account with a password and second factor, or, once supported, single sign-on that enforces it.
 - **FR-003**: System MUST limit repeated failed sign-ins and end idle sessions.
 - **FR-004**: Administrators MUST be able to create, disable and reset accounts.
 
@@ -139,6 +139,7 @@ An administrator finds out who did what, and when.
 ## Assumptions
 
 - Single sign-on is a later feature; accounts and roles must allow adding it.
+- Times are stored in UTC (GMT).
 - Devices, connectors, CVE matching and the on-site collector are separate features.
 - One FMON installation serves one operator (an MSP or a company). Hosting many operators is out of scope.
 - Divisions of one company are represented as clients.
