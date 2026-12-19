@@ -6,6 +6,6 @@
 4. Direct FortiGate connector and configuration backups
 5. Panorama connector
 6. On-site collector
-7. Later: patch scheduling and approvals, ticketing, email reports, SSO
+7. Later: patch scheduling and approvals, ticketing, email reports, SSO, guided web setup (first steps, including the first administrator; locked by a one-time code from the server)
 
 The first release is 1 to 5, read-only.
