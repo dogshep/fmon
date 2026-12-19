@@ -76,6 +76,7 @@ An administrator finds out who did what, and when.
 
 - The last platform administrator cannot be removed, disabled or demoted.
 - A user who loses their second factor can be reset by an administrator or, for the only administrator, from the server itself.
+- A user who forgets their password gets a temporary one from an administrator; the only administrator sets one from the server.
 - If the encryption key is missing or wrong at start-up, FMON refuses to run and says why.
 - If an audit entry cannot be written, the action is not performed.
 - Removing a user's access takes effect on their current session.
@@ -91,6 +92,7 @@ An administrator finds out who did what, and when.
 - **FR-002**: Users MUST sign in with multi-factor authentication: a local account with a password and second factor, or, once supported, single sign-on that enforces it.
 - **FR-003**: System MUST limit repeated failed sign-ins and end idle sessions.
 - **FR-004**: Administrators MUST be able to create, disable and reset accounts.
+- **FR-018**: System MUST let a forgotten password be recovered: an administrator sets a temporary password, or, for the only administrator, it is set from the server itself. A password set by someone else MUST be changed at the next sign-in, and recovery MUST NOT bypass the second factor.
 
 **Clients and roles**
 

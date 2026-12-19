@@ -7,7 +7,7 @@ Server-rendered pages; HTMX requests use the same routes and checks. No JSON API
 | `/login`, `/logout` | password, then second factor | anyone / signed in |
 | `/mfa/setup`, `/mfa/verify` | enrol, enter code or recovery code | after password |
 | `/account` | change own password, new recovery codes | signed in |
-| `/users`, `/users/new`, `/users/<id>` | create, disable, reset, assign roles | Platform Admin, Client Admin (limited) |
+| `/users`, `/users/new`, `/users/<id>` | create, disable, reset, set a temporary password, assign roles | Platform Admin, Client Admin (limited) |
 | `/clients`, `/clients/<id>` | list and view | assigned users |
 | `/clients/new`, `/clients/<id>/archive`, `/clients/<id>/remove` | lifecycle | Platform Admin |
 | `/clients/<id>/rename` | rename | Platform Admin, Client Admin |
@@ -23,6 +23,7 @@ The permission table is in the [data model](../data-model.md).
 - Access to the client but not the action: `403`.
 - Changes are `POST` with a CSRF token.
 - A user without a confirmed second factor can reach only `/mfa/setup` and `/logout`.
+- A user who must change their password can, after the second factor, reach only `/account` and `/logout`.
 - No response, form or export ever contains a saved secret.
 - CSV export neutralises cells that a spreadsheet would read as formulas.
 - Every request is audited, including `/healthz` failures; successful health checks are not recorded, as they come from the server itself.
