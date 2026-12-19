@@ -9,3 +9,7 @@
 7. Later: patch scheduling and approvals, ticketing, email reports, SSO, guided web setup (first steps, including the first administrator; locked by a one-time code from the server)
 
 The first release is 1 to 5, read-only.
+
+## Future ideas
+
+- News ticker: RSS feeds from the firewall vendors and for CVEs

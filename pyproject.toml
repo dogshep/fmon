@@ -42,3 +42,5 @@ select = ["E", "F", "I", "B", "UP"]
 DJANGO_SETTINGS_MODULE = "fmon.settings"
 testpaths = ["tests"]
 markers = ["slow: long-running tests"]
+# collectstatic only runs in the container image.
+filterwarnings = ["ignore:No directory at:UserWarning"]

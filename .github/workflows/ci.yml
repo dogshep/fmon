@@ -20,21 +20,24 @@ jobs:
         options: >-
           --health-cmd pg_isready --health-interval 5s --health-retries 10
     env:
-      # Throwaway database that exists only for this run.
-      DATABASE_URL: postgres://postgres:ci-only-password@localhost:5432/postgres
+      # Throwaway values for a database that exists only for this run.
+      DATABASE_URL: postgres://fmon_app:ci-only-app@localhost:5432/fmon
+      DATABASE_OWNER_URL: postgres://fmon_owner:ci-only-owner@localhost:5432/fmon
+      FMON_SECRET_KEY: ci-only-secret-key-not-used-anywhere-else
     steps:
       - uses: actions/checkout@v7
-      # Steps below start running once the first code adds pyproject.toml.
       - uses: astral-sh/setup-uv@v10.4.2
-        if: hashFiles('pyproject.toml') != ''
         with:
           python-version: "3.13"
       - name: Install
-        if: hashFiles('pyproject.toml') != ''
         run: uv sync --locked
       - name: Lint
-        if: hashFiles('pyproject.toml') != ''
         run: uv run ruff check . && uv run ruff format --check .
+      - name: Create database roles
+        env:
+          PGPASSWORD: ci-only-password
+        run: >-
+          psql -h localhost -U postgres -v owner_password=ci-only-owner
+          -v app_password=ci-only-app -v for_tests=1 -f db/create_roles.sql postgres
       - name: Test
-        if: hashFiles('pyproject.toml') != ''
         run: uv run pytest
