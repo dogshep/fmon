@@ -202,9 +202,9 @@ Uses only Phase 2 and US1 to run; client and credential entries appear once US2 
 - [ ] T080 Run the full test suite, including `slow`, and both ruff checks
 - [ ] T081 Update `.github/workflows/ci.yml` if `slow` tests need their own step or timeout
 - [ ] T082 Check pages in a current browser for usability and keyboard access in `fmon/templates/`
-- [ ] T083 Review against constitution principles III to V: no unscoped query outside console commands, no secret in logs, no change without an entry; record results in `specs/001-foundation/checklists/constitution-review.md`
-- [ ] T084 Run a security review of the whole diff and fix findings
-- [ ] T085 [P] Record any significant decision made while implementing in `docs/adr/`
+- [X] T083 Review against constitution principles III to V: no unscoped query outside console commands, no secret in logs, no change without an entry; record results in `specs/001-foundation/checklists/constitution-review.md`
+- [X] T084 Run a security review of the whole diff and fix findings
+- [X] T085 [P] Record any significant decision made while implementing in `docs/adr/`
 - [ ] T086 [P] Update `docs/handoff.md` and `docs/roadmap.md`
 - [ ] T087 Run `docker compose -f compose.yaml -f compose.test.yaml run --rm test`
 - [ ] T088 Run every scenario in quickstart.md on a clean Linux host or VM and time it (SC-001, under 30 minutes)
