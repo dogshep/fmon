@@ -59,5 +59,8 @@ Open, for the maintainer to decide:
 5. Three web workers: slow request bodies or several large exports could stall the site. Caddy
    sets no body size limit or buffering.
 6. Anyone who can reach the site can grow the audit log, as every request is recorded.
-7. Dependencies were not scanned for known vulnerabilities, and nothing was run under
+7. Row-level security lets any member of a client change its credential rows; that Viewers cannot
+   is enforced by the application only.
+8. A Client Administrator does not see their own unfiltered audit export in the log.
+9. Dependencies were not scanned for known vulnerabilities, and nothing was run under
    Docker or Caddy.
