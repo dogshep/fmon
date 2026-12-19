@@ -10,6 +10,8 @@ permissions:
 
 jobs:
   test:
+    # The million-entry search test (marked slow) runs here and takes a few minutes.
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     services:
       db:
