@@ -8,6 +8,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from fmon.access import AFTER_PASSWORD, ANYONE, SIGNED_IN, access
 from fmon.audit.record import record
+from fmon.clients.permissions import ROLES_MANAGE
 
 from . import mfa, services, signin
 from .forms import CodeForm, LoginForm, PasswordForm
@@ -146,3 +147,123 @@ def account(request):
         update_session_auth_hash(request, user)
         return redirect("account")
     return render(request, "accounts/account.html", {"form": form})
+
+
+# Account administration. The services check every permission; these only show pages.
+
+
+def _client_from(request, actor):
+    """The client named in the form, if the actor may manage roles there."""
+    from fmon.clients import services as client_services
+
+    return client_services.get(actor, request.POST.get("client", ""), ROLES_MANAGE)
+
+
+@access(ROLES_MANAGE)
+@require_http_methods(["GET"])
+def user_list(request):
+    actor = request.user
+    query, client_id = request.GET.get("q", ""), request.GET.get("client", "")
+    context = {
+        "people": services.visible_users(actor, query=query, client_id=client_id),
+        "query": query,
+        "client_id": client_id,
+        "clients": services.role_clients(actor),
+    }
+    return render(request, "accounts/users/list.html", context)
+
+
+@access(ROLES_MANAGE)
+@never_cache
+@require_http_methods(["GET", "POST"])
+@sensitive_post_parameters("password")
+@sensitive_variables()
+def user_new(request):
+    actor = request.user
+    services.require_user_admin(actor)
+    form = request.POST
+    error = None
+    if request.method == "POST":
+        client = _client_from(request, actor) if form.get("client") else None
+        try:
+            services.create_user(
+                actor,
+                email=form.get("email", ""),
+                display_name=form.get("display_name", ""),
+                password=form.get("password", ""),
+                client=client,
+                role=form.get("role"),
+            )
+        except services.AccountError as problem:
+            error = str(problem)
+        else:
+            context = {
+                "email": services.User.clean_email(form.get("email")),
+                "client": client,
+                "role": services.ROLE_NAMES.get(form.get("role")),
+            }
+            return render(request, "accounts/users/created.html", context)
+    context = {
+        "error": error,
+        "email": form.get("email", ""),
+        "display_name": form.get("display_name", ""),
+        "client_id": form.get("client", ""),
+        "role": form.get("role", ""),
+        "clients": services.role_clients(actor),
+        "roles": services.ROLE_NAMES.items(),
+        "platform": actor.is_platform_admin,
+    }
+    return render(request, "accounts/users/new.html", context)
+
+
+def _change(request, actor, person, action):
+    form = request.POST
+    if action == "disable":
+        services.disable(actor, person)
+    elif action == "enable":
+        services.enable(actor, person)
+    elif action == "reset":
+        services.reset(actor, person)
+    elif action == "password":
+        services.set_temporary_password(actor, person, form.get("password", ""))
+    elif action == "promote":
+        services.promote(actor, person)
+    elif action == "demote":
+        services.demote(actor, person)
+    elif action in ("grant", "change", "revoke"):
+        client = _client_from(request, actor)
+        if action == "revoke":
+            services.revoke(actor, person, client)
+        else:
+            getattr(services, action)(actor, person, client, form.get("role"))
+    else:
+        raise services.AccountError("Choose an action.")
+
+
+@access(ROLES_MANAGE)
+@never_cache
+@require_http_methods(["GET", "POST"])
+@sensitive_post_parameters("password")
+@sensitive_variables()
+def user_detail(request, user_id):
+    actor = request.user
+    person = services.get_user(actor, user_id)
+    error = None
+    if request.method == "POST":
+        try:
+            _change(request, actor, person, request.POST.get("action", ""))
+        except services.AccountError as problem:
+            error = str(problem)
+        else:
+            return redirect("user", person.pk)
+    context = {
+        "person": person,
+        "enrolled": mfa.is_enrolled(person),
+        "assignments": services.roles_of(actor, person),
+        "clients": services.role_clients(actor),
+        "roles": services.ROLE_NAMES.items(),
+        "platform": actor.is_platform_admin,
+        "is_self": person.pk == actor.pk,
+        "error": error,
+    }
+    return render(request, "accounts/users/detail.html", context)

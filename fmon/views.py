@@ -1,12 +1,14 @@
 from django.db import connection, transaction
 from django.http import HttpResponse
 from django.shortcuts import redirect
+from django.views.decorators.http import require_safe
 
 from fmon.access import ANYONE, SIGNED_IN, access
 from fmon.crypto.check import verify_key
 
 
 @access(ANYONE)
+@require_safe
 def healthz(request):
     """Database and key check. Says only whether they work."""
     try:
@@ -20,5 +22,6 @@ def healthz(request):
 
 
 @access(SIGNED_IN)
+@require_safe
 def home(request):
     return redirect("account")

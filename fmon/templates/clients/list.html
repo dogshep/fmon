@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Clients{% endblock %}
+{% block content %}
+  <h1>{% if archived %}Archived clients{% else %}Clients{% endif %}</h1>
+  <form method="get" action="{% url 'clients' %}" role="search">
+    <label for="q">Search by name</label>
+    <input id="q" name="q" type="search" value="{{ query }}" maxlength="150">
+    {% if archived %}<input type="hidden" name="archived" value="1">{% endif %}
+    <button type="submit">Search</button>
+  </form>
+  {% if clients %}
+    <ul class="list">
+      {% for client in clients %}<li><a href="{% url 'client' client.pk %}">{{ client.name }}</a></li>{% endfor %}
+    </ul>
+  {% else %}
+    <p>No clients to show.</p>
+  {% endif %}
+  <p>
+    {% if archived %}<a href="{% url 'clients' %}">Show active clients</a>
+    {% else %}<a href="{% url 'clients' %}?archived=1">Show archived clients</a>{% endif %}
+  </p>
+  {% if can_create %}<p><a href="{% url 'client_new' %}">Add a client</a></p>{% endif %}
+{% endblock %}

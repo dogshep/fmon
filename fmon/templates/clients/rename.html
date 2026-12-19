@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Rename {{ client.name }}{% endblock %}
+{% block content %}
+  <h1>Rename {{ client.name }}</h1>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="{% url 'client_rename' client.pk %}">
+    {% csrf_token %}
+    <label for="name">New name</label>
+    <input id="name" name="name" value="{{ name }}" maxlength="150" required autofocus>
+    <button type="submit">Rename</button>
+  </form>
+  <p><a href="{% url 'client' client.pk %}">Cancel</a></p>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ client.name }}{% endblock %}
+{% block content %}
+  <h1>{{ client.name }}</h1>
+  {% if message %}<p class="error" role="alert">{{ message }}</p>{% endif %}
+  <p>Status: {{ client.get_status_display }}{% if client.status == "archived" %} (read only){% endif %}.
+     Added {{ client.created_at|date:"Y-m-d H:i" }} UTC.</p>
+
+  {% if actions.rename %}<p><a href="{% url 'client_rename' client.pk %}">Rename</a></p>{% endif %}
+  {% if actions.archive %}
+    {% if client.status == "active" %}
+      <form method="post" action="{% url 'client_archive' client.pk %}">
+        {% csrf_token %}<button type="submit">Archive</button>
+      </form>
+    {% else %}
+      <form method="post" action="{% url 'client_restore' client.pk %}">
+        {% csrf_token %}<button type="submit">Restore</button>
+      </form>
+    {% endif %}
+  {% endif %}
+  {% if actions.remove and client.status == "archived" %}
+    <p><a href="{% url 'client_remove' client.pk %}">Remove</a></p>
+  {% endif %}
+
+  {% if assignments %}
+    <h2>People with access</h2>
+    <ul class="list">
+      {% for assignment in assignments %}
+        <li><a href="{% url 'user' assignment.user.pk %}">{{ assignment.user.display_name }}</a>
+          ({{ assignment.user.email }}): {{ assignment.get_role_display }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+  <p><a href="{% url 'clients' %}">All clients</a></p>
+{% endblock %}

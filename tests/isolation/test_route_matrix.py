@@ -1,0 +1,194 @@
+"""Every route, every method, every role, and a user of another client (SC-003).
+
+Built from the URL map: a route missing from ROUTES fails the coverage test. For a
+target the user cannot see, the answer must be identical to a target that does not
+exist, and no answer may contain anything of a client the user cannot see.
+"""
+
+import re
+import uuid
+
+import pytest
+from django.test import Client as Browser
+from django.urls import URLResolver, get_resolver
+
+from fmon.clients.models import RoleAssignment
+from fmon.scope import platform_scope
+from tests.accounts.helpers import enrol
+from tests.conftest import make_user
+
+pytestmark = pytest.mark.django_db
+
+ON_A = {"platform_admin", "client_admin", "engineer", "viewer"}
+ADMINS = {"platform_admin", "client_admin"}
+PLATFORM = {"platform_admin"}
+SIGNED_IN = ON_A | {"unassigned", "other"}
+METHODS = ("GET", "POST")
+ROLES = ("platform_admin", "client_admin", "engineer", "viewer", "unassigned", "other")
+
+# url name: (what it takes, {method: roles allowed on the target's client})
+ROUTES = {
+    "home": (None, {"GET": SIGNED_IN}),
+    "healthz": (None, {"GET": SIGNED_IN}),
+    "login": (None, {"GET": SIGNED_IN, "POST": SIGNED_IN}),
+    "logout": (None, {"POST": SIGNED_IN}),
+    "mfa_setup": (None, {"GET": SIGNED_IN, "POST": SIGNED_IN}),
+    "mfa_verify": (None, {"GET": SIGNED_IN, "POST": SIGNED_IN}),
+    "account": (None, {"GET": SIGNED_IN, "POST": SIGNED_IN}),
+    "clients": (None, {"GET": SIGNED_IN}),
+    "client_new": (None, {"GET": PLATFORM, "POST": PLATFORM}),
+    "users": (None, {"GET": ADMINS | {"other"}}),
+    "user_new": (None, {"GET": ADMINS | {"other"}, "POST": ADMINS | {"other"}}),
+    "client": ("client", {"GET": ON_A}),
+    "client_rename": ("client", {"GET": ADMINS, "POST": ADMINS}),
+    "client_archive": ("client", {"POST": PLATFORM}),
+    "client_restore": ("client", {"POST": PLATFORM}),
+    "client_remove": ("client", {"GET": PLATFORM, "POST": PLATFORM}),
+    "user": ("user", {"GET": ADMINS, "POST": ADMINS}),
+}
+# Who may open account pages at all. Everyone else is refused before any lookup.
+USER_ADMINS = {"platform_admin", "client_admin", "other"}
+
+
+def url_names(patterns):
+    for pattern in patterns:
+        if isinstance(pattern, URLResolver):
+            yield from url_names(pattern.url_patterns)
+        else:
+            yield pattern.name
+
+
+def test_every_route_is_covered():
+    assert sorted(url_names(get_resolver().url_patterns)) == sorted(ROUTES)
+
+
+class World:
+    def __init__(self, users, clients):
+        self.a, self.b = clients
+        self.users = dict(users)
+        other = make_user("other.admin@example.com")
+        self.a_member = users["viewer"]
+        self.b_member = make_user("birch.member@example.com")
+        with platform_scope():
+            RoleAssignment.objects.create(user=other, client=self.b, role="client_admin")
+            RoleAssignment.objects.create(user=self.b_member, client=self.b, role="viewer")
+        self.users["other"] = other
+
+    def browser(self, role):
+        user = self.users[role]
+        enrol(user)
+        browser = Browser(raise_request_exception=False)
+        browser.force_login(user)
+        return browser
+
+    def target(self, kind, which):
+        if which == "missing":
+            return uuid.uuid4()
+        if kind == "client":
+            return (self.a if which == "a" else self.b).pk
+        return (self.a_member if which == "a" else self.b_member).pk
+
+    def path(self, name, kind, target):
+        from django.urls import reverse
+
+        if kind is None:
+            return reverse(name)
+        return reverse(name, args=[target])
+
+    def hidden(self, role):
+        """What this role must never see, as text."""
+        if role == "platform_admin":
+            return []
+        a_side = [self.a.name, str(self.a.pk), self.a_member.email]
+        b_side = [self.b.name, str(self.b.pk), self.b_member.email, self.users["other"].email]
+        if role == "other":
+            return a_side
+        if role == "unassigned":
+            return a_side + b_side
+        return b_side
+
+
+def sees(role, which):
+    if role == "platform_admin":
+        return True
+    return (which == "a" and role in ON_A) or (which == "b" and role == "other")
+
+
+def role_on(role, which):
+    if role == "platform_admin":
+        return role
+    if which == "b" and role == "other":
+        return "client_admin"
+    return role if which == "a" and role in ON_A else None
+
+
+def normalised(response):
+    body = response.content.decode(errors="replace")
+    return response.status_code, re.sub(r'value="[A-Za-z0-9]{64}"', "", body)
+
+
+def call(browser, method, path):
+    return browser.get(path) if method == "GET" else browser.post(path, {})
+
+
+def expected_status(kind, allowed, role, which, method):
+    if method not in allowed:
+        return 405
+    if kind == "user" and role not in USER_ADMINS:
+        return 403
+    if not sees(role, which):
+        return 404
+    return "ok" if role_on(role, which) in allowed[method] else 403
+
+
+@pytest.fixture
+def world(users, clients):
+    return World(users, clients)
+
+
+@pytest.mark.parametrize("role", ROLES)
+@pytest.mark.parametrize("name", sorted(ROUTES))
+def test_route(world, name, role):
+    browser = world.browser(role)
+    for method in METHODS:
+        check(world, browser, name, method, role)
+
+
+def check(world, browser, name, method, role):
+    kind, allowed = ROUTES[name]
+    hidden = world.hidden(role)
+
+    if kind is None:
+        response = call(browser, method, world.path(name, None, None))
+        if method not in allowed:
+            assert response.status_code == 405, method
+        elif role in allowed[method]:
+            assert response.status_code not in (403, 404, 405), method
+            assert response.status_code < 500
+        else:
+            assert response.status_code == 403, method
+        body = response.content.decode(errors="replace")
+        assert [text for text in hidden if text in body] == []
+        return
+
+    missing = call(browser, method, world.path(name, kind, world.target(kind, "missing")))
+    for which in ("a", "b"):
+        if role == "platform_admin" and which == "b":
+            continue
+        response = call(browser, method, world.path(name, kind, world.target(kind, which)))
+        want = expected_status(kind, allowed, role, which, method)
+        if want == "ok":
+            assert response.status_code not in (403, 404, 405), (
+                method,
+                which,
+                response.status_code,
+            )
+            assert response.status_code < 500
+        else:
+            assert response.status_code == want, (method, which, response.status_code)
+        if want in (404, 405) or (want == 403 and kind == "user" and role not in USER_ADMINS):
+            # Identical to something that does not exist.
+            assert normalised(response) == normalised(missing)
+        body = response.content.decode(errors="replace")
+        assert [text for text in hidden if text in body] == []
+    assert [text for text in hidden if text in missing.content.decode(errors="replace")] == []

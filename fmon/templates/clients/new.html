@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Add a client{% endblock %}
+{% block content %}
+  <h1>Add a client</h1>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="{% url 'client_new' %}">
+    {% csrf_token %}
+    <label for="name">Name</label>
+    <input id="name" name="name" value="{{ name }}" maxlength="150" required autofocus>
+    <button type="submit">Add client</button>
+  </form>
+{% endblock %}

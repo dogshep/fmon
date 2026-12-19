@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}{{ person.display_name }}{% endblock %}
+{% block content %}
+  <h1>{{ person.display_name }}</h1>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <p>{{ person.email }}<br>
+    {% if person.is_active %}Active{% else %}Disabled{% endif %}{% if not enrolled %}, second factor not set up{% endif %}{% if person.must_change_password %}, temporary password{% endif %}{% if person.is_platform_admin %}<br>Platform administrator{% endif %}</p>
+
+  <h2>Roles</h2>
+  {% if assignments %}
+    <ul class="list">
+      {% for assignment in assignments %}
+        <li>
+          {{ assignment.client.name }}: {{ assignment.get_role_display }}{% if assignment.client.status == "archived" %} (client archived){% else %}
+          <form method="post" action="{% url 'user' person.pk %}" class="inline">
+            {% csrf_token %}
+            <input type="hidden" name="client" value="{{ assignment.client.pk }}">
+            <label for="role-{{ assignment.pk }}" class="visually-hidden">New role on {{ assignment.client.name }}</label>
+            <select id="role-{{ assignment.pk }}" name="role">
+              {% for value, label in roles %}<option value="{{ value }}"{% if assignment.role == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+            <button type="submit" name="action" value="change">Change</button>
+            <button type="submit" name="action" value="revoke">Remove</button>
+          </form>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No roles on clients you manage.</p>
+  {% endif %}
+
+  {% if clients %}
+    <h3>Give a role</h3>
+    <form method="post" action="{% url 'user' person.pk %}">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="grant">
+      <label for="grant-client">Client</label>
+      <select id="grant-client" name="client">
+        {% for client in clients %}<option value="{{ client.pk }}">{{ client.name }}</option>{% endfor %}
+      </select>
+      <label for="grant-role">Role</label>
+      <select id="grant-role" name="role">
+        {% for value, label in roles %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+      </select>
+      <button type="submit">Give role</button>
+    </form>
+  {% endif %}
+
+  {% if platform %}
+    <form method="post" action="{% url 'user' person.pk %}">
+      {% csrf_token %}
+      {% if person.is_platform_admin %}
+        <button type="submit" name="action" value="demote">Remove platform administrator</button>
+      {% else %}
+        <button type="submit" name="action" value="promote">Make platform administrator</button>
+      {% endif %}
+    </form>
+  {% endif %}
+
+  {% if not is_self %}
+    <h2>Account</h2>
+    <form method="post" action="{% url 'user' person.pk %}">
+      {% csrf_token %}
+      {% if person.is_active %}
+        <button type="submit" name="action" value="disable">Disable</button>
+      {% else %}
+        <button type="submit" name="action" value="enable">Enable</button>
+      {% endif %}
+    </form>
+    <form method="post" action="{% url 'user' person.pk %}">
+      {% csrf_token %}
+      <p>Resetting removes their second factor and signs them out; they set it up again at next sign-in.</p>
+      <button type="submit" name="action" value="reset">Reset second factor</button>
+    </form>
+    <form method="post" action="{% url 'user' person.pk %}" autocomplete="off">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="password">
+      <label for="password">Temporary password</label>
+      <input id="password" name="password" type="password" autocomplete="new-password" required>
+      <p class="hint">Signs them out. They keep their second factor and must choose a new password.</p>
+      <button type="submit">Set temporary password</button>
+    </form>
+  {% endif %}
+  <p><a href="{% url 'users' %}">All users</a></p>
+{% endblock %}

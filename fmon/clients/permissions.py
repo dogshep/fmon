@@ -53,6 +53,15 @@ def _deny(error, client=None):
     raise error()
 
 
+def not_found():
+    """No such record, or one the user may not know exists: the same answer."""
+    _deny(NotFound)
+
+
+def refuse(client=None):
+    _deny(Refused, client)
+
+
 def _role(user, client):
     if user.is_platform_admin:
         return PLATFORM_ADMIN
@@ -64,18 +73,32 @@ def _role(user, client):
         )
 
 
-def check(user, action, client=None):
-    """Return if the user may do this now; otherwise raise NotFound or Refused."""
+def _decide(user, action, client):
+    """None if allowed, otherwise the error to raise. Changes nothing."""
     signed_in = user is not None and user.is_authenticated and user.is_active
     if action == CLIENT_CREATE:
-        if not (signed_in and user.is_platform_admin):
-            _deny(Refused)
-        return
+        return None if signed_in and user.is_platform_admin else Refused
     if client is None:
-        _deny(Refused)
+        return Refused
     role = _role(user, client) if signed_in else None
     if role is None or client.status == REMOVED:
-        _deny(NotFound)
+        return NotFound
     if role not in TABLE.get(action, ()) or (client.status == ARCHIVED and action in WRITES):
+        return Refused
+    return None
+
+
+def allows(user, action, client=None):
+    """For showing or hiding links. The services still call check()."""
+    return _decide(user, action, client) is None
+
+
+def check(user, action, client=None):
+    """Return if the user may do this now; otherwise raise NotFound or Refused."""
+    error = _decide(user, action, client)
+    if error is NotFound:
+        _deny(NotFound)
+    if error is Refused:
         _deny(Refused, client)
-    context.current().client = client
+    if client is not None:
+        context.current().client = client

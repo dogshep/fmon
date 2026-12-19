@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+  <h1>Users</h1>
+  <form method="get" action="{% url 'users' %}" role="search">
+    <label for="q">Search by name or email</label>
+    <input id="q" name="q" type="search" value="{{ query }}" maxlength="254">
+    <label for="client">Client</label>
+    <select id="client" name="client">
+      <option value="">Any client</option>
+      {% for client in clients %}
+        <option value="{{ client.pk }}"{% if client_id == client.pk|stringformat:"s" %} selected{% endif %}>{{ client.name }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Search</button>
+  </form>
+  {% if people %}
+    <ul class="list">
+      {% for person in people %}
+        <li><a href="{% url 'user' person.pk %}">{{ person.display_name }}</a> ({{ person.email }}){% if not person.is_active %}, disabled{% endif %}</li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No users to show.</p>
+  {% endif %}
+  <p><a href="{% url 'user_new' %}">Add a user</a></p>
+{% endblock %}

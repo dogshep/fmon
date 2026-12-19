@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Remove {{ client.name }}{% endblock %}
+{% block content %}
+  <h1>Remove {{ client.name }}</h1>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <p>This cannot be undone. Removing the client deletes:</p>
+  <ul>
+    <li>{{ assignments|length }} role assignment{{ assignments|length|pluralize }}</li>
+  </ul>
+  <p>The client's audit history is kept.</p>
+  <form method="post" action="{% url 'client_remove' client.pk %}">
+    {% csrf_token %}
+    <label for="confirm_name">Type the client's name to confirm</label>
+    <input id="confirm_name" name="confirm_name" autocomplete="off" required>
+    <button type="submit">Remove client</button>
+  </form>
+  <p><a href="{% url 'client' client.pk %}">Cancel</a></p>
+{% endblock %}

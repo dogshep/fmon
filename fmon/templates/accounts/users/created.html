@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}User added{% endblock %}
+{% block content %}
+  <h1>User added</h1>
+  <p role="status">{{ email }} can now sign in{% if client %} as {{ role }} on {{ client.name }}{% endif %}.</p>
+  <p>Give them the temporary password you chose, through a channel other than email if you can.
+     If they already had an account, their own password still works.</p>
+  <p><a href="{% url 'users' %}">All users</a> · <a href="{% url 'user_new' %}">Add another</a></p>
+{% endblock %}
