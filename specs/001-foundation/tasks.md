@@ -148,19 +148,19 @@
 
 ### Tests
 
-- [ ] T057 [P] [US3] Write `tests/security/test_secret_exposure.py`: save a distinctive invented secret, then search every table (raw dump), captured logs, audit entries, CSV export, every response and a forced error page; it appears nowhere (SC-004). Include a failed form validation: the secret field is not re-filled
-- [ ] T058 [P] [US3] Write `tests/credentials/test_credentials.py`: add, replace, delete per role; `name` unique within the client; `client` cannot change; `username` only for `username_password`; type limited to `username_password` or `api_token`; replace and delete keep no old ciphertext; `credential.*` recorded without the secret; a failed audit write rolls the change back
-- [ ] T059 [P] [US3] Write `tests/isolation/test_credential_rls.py`: raw SQL on the credential table with app checks bypassed returns and changes only permitted clients' rows; a ciphertext copied to another record or client does not decrypt
-- [ ] T060 [P] [US3] Write `tests/security/test_rotate_key.py`: with a new first key, `rotate-key` re-encrypts credentials and TOTP seeds and the key check value, records `key.rotated`, then works with the old key removed; a failure part-way leaves all data readable
+- [X] T057 [P] [US3] Write `tests/security/test_secret_exposure.py`: save a distinctive invented secret, then search every table (raw dump), captured logs, audit entries, CSV export, every response and a forced error page; it appears nowhere (SC-004). Include a failed form validation: the secret field is not re-filled
+- [X] T058 [P] [US3] Write `tests/credentials/test_credentials.py`: add, replace, delete per role; `name` unique within the client; `client` cannot change; `username` only for `username_password`; type limited to `username_password` or `api_token`; replace and delete keep no old ciphertext; `credential.*` recorded without the secret; a failed audit write rolls the change back
+- [X] T059 [P] [US3] Write `tests/isolation/test_credential_rls.py`: raw SQL on the credential table with app checks bypassed returns and changes only permitted clients' rows; a ciphertext copied to another record or client does not decrypt
+- [X] T060 [P] [US3] Write `tests/security/test_rotate_key.py`: with a new first key, `rotate-key` re-encrypts credentials and TOTP seeds and the key check value, records `key.rotated`, then works with the old key removed; a failure part-way leaves all data readable
 
 ### Implementation
 
-- [ ] T061 [US3] Add model `Credential` in `fmon/credentials/models.py`: `client` "required, cannot change"; `name` "required, unique within the client"; `type` `username_password` or `api_token`; `username` "only for `username_password`; not secret"; `secret` "encrypted (ciphertext, nonce, key ID); write-only"; `created_at`, `replaced_at`; migration with RLS policies matching T020
-- [ ] T062 [US3] Implement `fmon/credentials/services.py`: add, replace (overwrite), delete (remove the row), each checking permission, refusing changes on archived clients and recording its action
-- [ ] T063 [US3] Implement `/clients/<id>/credentials`, `/new`, `/<cid>/replace`, `/<cid>/delete` in `fmon/credentials/views.py`, `urls.py`, `fmon/templates/credentials/`: show name, type, username and dates only; password inputs never re-filled; mark secret parameters with `sensitive_post_parameters`; a `<cid>` from another client gives 404
-- [ ] T064 [US3] Extend client removal in `fmon/clients/services.py` to delete the client's credentials, show in the confirmation what will be deleted, and add the case to `tests/clients/test_lifecycle.py`
-- [ ] T065 [US3] Implement `fmon/crypto/management/commands/rotate_key.py`: platform scope, one transaction
-- [ ] T066 [US3] Add the credential routes to the fixtures of `tests/isolation/test_route_matrix.py`, then run `uv run pytest` and ruff
+- [X] T061 [US3] Add model `Credential` in `fmon/credentials/models.py`: `client` "required, cannot change"; `name` "required, unique within the client"; `type` `username_password` or `api_token`; `username` "only for `username_password`; not secret"; `secret` "encrypted (ciphertext, nonce, key ID); write-only"; `created_at`, `replaced_at`; migration with RLS policies matching T020
+- [X] T062 [US3] Implement `fmon/credentials/services.py`: add, replace (overwrite), delete (remove the row), each checking permission, refusing changes on archived clients and recording its action
+- [X] T063 [US3] Implement `/clients/<id>/credentials`, `/new`, `/<cid>/replace`, `/<cid>/delete` in `fmon/credentials/views.py`, `urls.py`, `fmon/templates/credentials/`: show name, type, username and dates only; password inputs never re-filled; mark secret parameters with `sensitive_post_parameters`; a `<cid>` from another client gives 404
+- [X] T064 [US3] Extend client removal in `fmon/clients/services.py` to delete the client's credentials, show in the confirmation what will be deleted, and add the case to `tests/clients/test_lifecycle.py`
+- [X] T065 [US3] Implement `fmon/crypto/management/commands/rotate_key.py`: platform scope, one transaction
+- [X] T066 [US3] Add the credential routes to the fixtures of `tests/isolation/test_route_matrix.py`, then run `uv run pytest` and ruff
 
 **Checkpoint**: US1 to US3 work.
 
@@ -176,7 +176,7 @@ Uses only Phase 2 and US1 to run; client and credential entries appear once US2 
 
 ### Tests
 
-- [ ] T067 [P] [US4] Write `tests/audit/test_search_export.py`: each filter alone and combined; Platform Admin sees all, Client Admin only administered clients, Engineer and Viewer get 403; filtering on another client's ID reveals nothing; CSV columns exactly `occurred_at (UTC), actor, client, action, target, outcome, source_ip, request_id, details`; cells starting with `=`, `+`, `-`, `@`, tab or carriage return are neutralised; export records `audit.exported`
+- [ ] T067 [P] [US4] Write `tests/audit/test_search_export.py`: each filter alone and combined; Platform Admin sees all, Client Admin only administered clients, Engineer and Viewer get 403; filtering on another client's ID reveals nothing; CSV columns exactly `occurred_at (UTC), actor, client, action, target, outcome, source_ip, request_id, details`; cells starting with `=`, `+`, `-`, `@`, tab or carriage return are neutralised; export records `audit.exported`; a saved credential's secret is not in the export (SC-004, left over from T057)
 - [ ] T068 [P] [US4] Write `tests/audit/test_search_performance.py` marked `slow`: insert 1,000,000 invented entries over 100 clients; each filtered search page returns in under 3 seconds (SC-006)
 - [ ] T069 [P] [US4] Write `tests/audit/test_coverage.py`: walk every acceptance scenario in spec.md and assert each action is found through the search (SC-005); no route changes or deletes an entry
 
