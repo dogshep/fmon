@@ -201,7 +201,7 @@ Uses only Phase 2 and US1 to run; client and credential entries appear once US2 
 - [X] T079 Review every route in `fmon/*/urls.py` against contracts/web.md and every name in contracts/audit-events.md; fix differences in code or contract
 - [ ] T080 Run the full test suite, including `slow`, and both ruff checks
 - [ ] T081 Update `.github/workflows/ci.yml` if `slow` tests need their own step or timeout
-- [ ] T082 Check pages in a current browser for usability and keyboard access in `fmon/templates/`
+- [X] T082 Check pages in a current browser for usability and keyboard access in `fmon/templates/`
 - [X] T083 Review against constitution principles III to V: no unscoped query outside console commands, no secret in logs, no change without an entry; record results in `specs/001-foundation/checklists/constitution-review.md`
 - [X] T084 Run a security review of the whole diff and fix findings
 - [X] T085 [P] Record any significant decision made while implementing in `docs/adr/`
