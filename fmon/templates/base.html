@@ -1,0 +1,16 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}FMON{% endblock %} · FMON</title>
+  <link rel="stylesheet" href="{% static 'fmon.css' %}">
+</head>
+<body>
+  <header>
+    <span class="brand">FMON</span>
+    <nav>{% block nav %}{% endblock %}</nav>
+  </header>
+  <main>{% block content %}{% endblock %}</main>
+</body>
+</html>
