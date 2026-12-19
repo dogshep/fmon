@@ -1,0 +1,100 @@
+name: fmon
+
+x-app: &app
+  build:
+    context: .
+    target: app
+  image: fmon-app
+  secrets: [fmon_key]
+
+x-app-env: &app-env
+  FMON_HOST: ${FMON_HOST:?set FMON_HOST in .env}
+  FMON_SECRET_KEY: ${FMON_SECRET_KEY:?set FMON_SECRET_KEY in .env}
+  FMON_KEY_FILE: /run/secrets/fmon_key
+  DATABASE_URL: postgres://fmon_app:${FMON_DB_APP_PASSWORD:?}@/fmon?host=/var/run/postgresql
+
+services:
+  db:
+    image: postgres:18
+    # No network port at all: only the socket volume.
+    command: ["postgres", "-c", "listen_addresses="]
+    network_mode: none
+    environment:
+      POSTGRES_PASSWORD: ${FMON_DB_SUPERUSER_PASSWORD:?}
+      # The image otherwise trusts anyone who can reach the socket, the app included.
+      POSTGRES_INITDB_ARGS: --auth-local=scram-sha-256 --auth-host=scram-sha-256
+      FMON_DB_OWNER_PASSWORD: ${FMON_DB_OWNER_PASSWORD:?}
+      FMON_DB_APP_PASSWORD: ${FMON_DB_APP_PASSWORD:?}
+    volumes:
+      - dbdata:/var/lib/postgresql
+      - dbsocket:/var/run/postgresql
+      - ./db/create_roles.sql:/fmon/create_roles.sql:ro
+      - ./db/init.sh:/docker-entrypoint-initdb.d/init.sh:ro
+    healthcheck:
+      # PID 1 is the setup script until first-time setup has finished.
+      test: ["CMD-SHELL", "grep -qx postgres /proc/1/comm && pg_isready -q"]
+      interval: 3s
+      retries: 40
+    restart: unless-stopped
+
+  migrate:
+    <<: *app
+    command: ["fmon", "migrate", "--noinput"]
+    network_mode: none
+    environment:
+      <<: *app-env
+      DATABASE_OWNER_URL: postgres://fmon_owner:${FMON_DB_OWNER_PASSWORD:?}@/fmon?host=/var/run/postgresql
+    volumes:
+      - dbsocket:/var/run/postgresql
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    <<: *app
+    network_mode: none
+    environment: *app-env
+    volumes:
+      - dbsocket:/var/run/postgresql
+      - appsocket:/run/fmon
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import socket; s = socket.socket(socket.AF_UNIX); s.connect('/run/fmon/app.sock'); s.sendall(b'GET /healthz HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n'); assert b' 200 ' in s.recv(64)"
+      interval: 30s
+      start_period: 30s
+      start_interval: 2s
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    ports: ["80:80", "443:443"]
+    environment:
+      FMON_HOST: ${FMON_HOST:?}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - appsocket:/run/fmon
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+
+secrets:
+  fmon_key:
+    file: ./secrets/fmon.key
+
+volumes:
+  dbdata:
+  dbsocket:
+  appsocket:
+  caddy_data:
+  caddy_config:

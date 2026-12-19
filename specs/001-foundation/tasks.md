@@ -99,7 +99,7 @@
 - [X] T037 [US1] Add `fmon/access.py`: each view declares who may use it (`anyone`, `signed_in`, `after_password`, or a permission); middleware refuses any route with no declaration any signed-in user without a confirmed second factor, and limits a user with `must_change_password` to `/account` and `/logout`. Write `tests/security/test_routes_declared.py` that fails when a URL has no declaration
 - [X] T038 [US1] Implement commands `create_admin.py`, `reset_mfa.py`, `reset_password.py` and `unlock.py` in `fmon/accounts/management/commands/` per contracts/cli.md, with a test for `reset-mfa` (removes the factor, ends sessions, records `user.reset`) and `reset-password` (password prompted, never an argument; must meet Django's validators; sets `must_change_password`, ends sessions, clears a sign-in block, keeps the second factor, records `user.password_reset` without the password) in `tests/accounts/test_console.py`
 - [X] T039 [US1] Implement `/healthz` in `fmon/views.py`: checks the database and the key, returns status only, no data
-- [ ] T040 [US1] Run `uv run pytest` and ruff; walk through sign-in locally with `runserver`
+- [X] T040 [US1] Run `uv run pytest` and ruff; walk through sign-in locally with `runserver`
 
 ### Packaging
 

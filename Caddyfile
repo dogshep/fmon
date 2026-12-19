@@ -1,0 +1,9 @@
+# Public host names get a public certificate. localhost, IP addresses and private names
+# such as *.internal get one from Caddy's own authority.
+{$FMON_HOST} {
+	reverse_proxy unix//run/fmon/app.sock {
+		# Always replaced: the app trusts these for the client address.
+		header_up X-Forwarded-For {remote_host}
+		header_up X-Forwarded-Proto {scheme}
+	}
+}

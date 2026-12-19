@@ -1,0 +1,23 @@
+# docker compose -f compose.yaml -f compose.test.yaml run --rm test
+# A separate project, so it never touches a running installation or its data.
+name: fmon-test
+
+services:
+  db:
+    environment:
+      FMON_FOR_TESTS: "1"
+
+  test:
+    build:
+      context: .
+      target: test
+    network_mode: none
+    environment:
+      FMON_SECRET_KEY: test-only-secret-key
+      DATABASE_URL: postgres://fmon_app:${FMON_DB_APP_PASSWORD:?}@/fmon?host=/var/run/postgresql
+      DATABASE_OWNER_URL: postgres://fmon_owner:${FMON_DB_OWNER_PASSWORD:?}@/fmon?host=/var/run/postgresql
+    volumes:
+      - dbsocket:/var/run/postgresql
+    depends_on:
+      db:
+        condition: service_healthy

@@ -41,3 +41,77 @@ jobs:
           -v app_password=ci-only-app -v for_tests=1 -f db/create_roles.sql postgres
       - name: Test
         run: uv run pytest
+
+  # Follows docs/install.md with throwaway values.
+  compose:
+    runs-on: ubuntu-latest
+    env:
+      ADMIN_PASSWORD: ci-only-admin-passphrase
+    steps:
+      - uses: actions/checkout@v7
+      - name: Configure
+        run: |
+          {
+            echo "FMON_HOST=localhost"
+            echo "FMON_SECRET_KEY=$(openssl rand -hex 32)"
+            echo "FMON_DB_SUPERUSER_PASSWORD=$(openssl rand -hex 32)"
+            echo "FMON_DB_OWNER_PASSWORD=$(openssl rand -hex 32)"
+            echo "FMON_DB_APP_PASSWORD=$(openssl rand -hex 32)"
+          } > .env
+      - name: Build and create the key
+        run: |
+          docker compose build
+          mkdir -p secrets && touch secrets/fmon.key
+          docker compose run --rm --no-deps -T app fmon generate-key > secrets/fmon.key
+          sudo chown 10001 secrets/fmon.key && sudo chmod 400 secrets/fmon.key
+      - name: Start
+        run: docker compose up -d --wait
+      - name: Create the first administrator, once
+        run: |
+          create() {
+            echo "$ADMIN_PASSWORD" | docker compose run --rm -T app fmon create-admin \
+              --email admin@example.com --name "CI Admin" --client "Alder Dental"
+          }
+          create
+          if create; then echo "create-admin ran twice"; exit 1; fi
+      - name: Health over HTTPS
+        run: curl --insecure --fail --retry 10 --retry-all-errors https://localhost/healthz
+      - name: Only Caddy publishes ports
+        run: |
+          for service in app db; do
+            id=$(docker compose ps -q "$service")
+            test "$(docker inspect -f '{{len .HostConfig.PortBindings}}' "$id")" = 0
+          done
+      - name: The app cannot use the database without a password
+        run: |
+          docker compose exec -T app python -c "
+          import psycopg, sys
+          try:
+              psycopg.connect(host='/var/run/postgresql', user='postgres', dbname='fmon', password='')
+          except psycopg.OperationalError:
+              sys.exit(0)
+          sys.exit('connected as postgres without a password')
+          "
+      - name: A replaced key stops the app, with a reason
+        run: |
+          docker compose run --rm --no-deps -T app fmon generate-key > other.key
+          sudo cp other.key secrets/fmon.key
+          docker compose restart app
+          sleep 20
+          docker compose logs app | grep "does not contain key"
+          if curl --insecure --fail https://localhost/healthz; then exit 1; fi
+      - name: Logs
+        if: failure()
+        run: docker compose logs
+  compose-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run the tests as docs describe
+        run: |
+          for name in FMON_HOST FMON_SECRET_KEY FMON_DB_SUPERUSER_PASSWORD \
+              FMON_DB_OWNER_PASSWORD FMON_DB_APP_PASSWORD; do
+            echo "$name=ci$(openssl rand -hex 16)"
+          done > .env
+          mkdir -p secrets && touch secrets/fmon.key
+          docker compose -f compose.yaml -f compose.test.yaml run --rm --build test
