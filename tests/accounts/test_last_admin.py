@@ -69,6 +69,9 @@ def test_two_requests_at_the_same_time(real_db):
 
     def run(actor, target, action):
         try:
+            # Each request loads its own users. Shared objects would let one thread's
+            # change to an actor show up in the other before it takes the lock.
+            actor, target = (User.objects.get(pk=user.pk) for user in (actor, target))
             barrier.wait()
             with platform_scope():
                 getattr(services, action)(actor, target)
