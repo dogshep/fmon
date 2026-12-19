@@ -198,7 +198,7 @@ Uses only Phase 2 and US1 to run; client and credential entries appear once US2 
 - [X] T076 [P] Write `tests/security/test_no_secrets_in_repo.py`: tracked files contain no key file, `.env` or private key block
 - [X] T077 [P] Update `README.md` (status, how to install, how to run tests) and `CONTRIBUTING.md` (local setup with `uv`)
 - [X] T078 [P] Add an `Added` entry for the foundation to `CHANGELOG.md`
-- [ ] T079 Review every route in `fmon/*/urls.py` against contracts/web.md and every name in contracts/audit-events.md; fix differences in code or contract
+- [X] T079 Review every route in `fmon/*/urls.py` against contracts/web.md and every name in contracts/audit-events.md; fix differences in code or contract
 - [ ] T080 Run the full test suite, including `slow`, and both ruff checks
 - [ ] T081 Update `.github/workflows/ci.yml` if `slow` tests need their own step or timeout
 - [ ] T082 Check pages in a current browser for usability and keyboard access in `fmon/templates/`

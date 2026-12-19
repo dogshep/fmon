@@ -10,6 +10,8 @@ from axes.handlers.proxy import AxesProxyHandler
 from axes.signals import user_locked_out
 from django.contrib.auth import login
 from django.contrib.auth.signals import user_login_failed
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 from django.dispatch import receiver
 from django.utils.crypto import constant_time_compare
 
@@ -23,6 +25,19 @@ PENDING_SECONDS = 10 * 60
 
 def _credentials(email):
     return {"email": User.clean_email(email)[:254]}
+
+
+def is_email(text):
+    try:
+        validate_email(User.clean_email(text))
+    except ValidationError:
+        return False
+    return True
+
+
+def record_unreadable():
+    """A failed sign-in whose email field held something else. The text is not kept."""
+    record("auth.login_failed", "failed", actor=None, target=("user", "", "(not an email)"))
 
 
 def is_blocked(request, email):

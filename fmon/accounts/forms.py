@@ -48,7 +48,7 @@ class PasswordForm(forms.Form):
     def clean_current_password(self):
         value = self.cleaned_data["current_password"]
         if not self.user.check_password(value):
-            raise ValidationError("That is not your current password.")
+            raise ValidationError("That is not your current password.", code="wrong")
         return value
 
     def clean(self):

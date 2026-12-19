@@ -26,5 +26,8 @@ The permission table is in the [data model](../data-model.md).
 - A user without a confirmed second factor can reach only `/mfa/setup` and `/logout`.
 - A user who must change their password can, after the second factor, reach only `/account` and `/logout`.
 - No response, form or export ever contains a saved secret.
+- Pages are sent with `Cache-Control: no-store`; every response carries a Content Security Policy that allows only FMON's own static files, and refuses framing.
+- Wrong current passwords on `/account` count like failed sign-ins: the fifth blocks the account and address and ends the session.
+- Text in the sign-in email field that is not an email address is not stored or logged.
 - CSV export neutralises cells that a spreadsheet would read as formulas.
 - Every request is audited, including `/healthz` failures; successful health checks are not recorded, as they come from the server itself.

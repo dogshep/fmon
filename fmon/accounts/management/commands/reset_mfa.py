@@ -1,6 +1,7 @@
-from django.core.management import BaseCommand, CommandError
+from django.core.management import BaseCommand
 
-from fmon.accounts.services import AccountError, find_user, reset_mfa
+from fmon.accounts.console import recorded
+from fmon.accounts.services import find_user, reset_mfa
 from fmon.audit.record import CONSOLE
 
 
@@ -11,9 +12,7 @@ class Command(BaseCommand):
         parser.add_argument("email")
 
     def handle(self, *args, **options):
-        try:
+        with recorded("user.reset", options["email"]):
             user = find_user(options["email"])
-        except AccountError as error:
-            raise CommandError(str(error)) from None
-        reset_mfa(user, actor=CONSOLE)
+            reset_mfa(user, actor=CONSOLE)
         self.stdout.write(f"Second factor removed for {user.email}.")

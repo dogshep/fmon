@@ -1,6 +1,6 @@
 # Contract: server console commands
 
-Run as `docker compose run --rm app fmon <command>`. Each is audited with actor `console`, except `generate-key`, which needs no database or existing key and is not recorded (it stores nothing). Secrets are prompted for, never passed as arguments. Exit code 0 on success, non-zero with a reason otherwise.
+Run as `docker compose run --rm app fmon <command>`. Each is audited with actor `console`, except `generate-key`, which needs no database or existing key and is not recorded (it stores nothing). `check-key` runs before every start and records only a failure; storing the check value on its first run is not recorded. A command whose email or password is rejected is recorded as `failed`. Secrets are prompted for, never passed as arguments. Exit code 0 on success, non-zero with a reason otherwise.
 
 | Command | Does |
 |---|---|

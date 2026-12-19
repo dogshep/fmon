@@ -13,6 +13,8 @@ from fmon.clients.permissions import ROLES_MANAGE
 from . import mfa, services, signin
 from .forms import CodeForm, LoginForm, PasswordForm
 
+NO_MATCH = "That email and password do not match an active account."
+
 
 def _blocked(request):
     response = render(request, "accounts/locked.html", status=429)
@@ -36,16 +38,21 @@ def login(request):
     error = None
     if request.method == "POST" and form.is_valid():
         email = form.cleaned_data["email"]
-        if signin.is_blocked(request, email):
+        if not signin.is_email(email):
+            # No account can match it, and it may be a password in the wrong box.
+            signin.record_unreadable()
+            error = NO_MATCH
+        elif signin.is_blocked(request, email):
             signin.record_blocked(email, "auth.login_failed")
             return _blocked(request)
-        user = signin.check_password(email, form.cleaned_data["password"])
-        if user:
-            signin.begin(request, user)
-            return redirect("mfa_verify" if mfa.is_enrolled(user) else "mfa_setup")
-        if signin.count_failure(request, email, "auth.login_failed"):
-            return _blocked(request)
-        error = "That email and password do not match an active account."
+        else:
+            user = signin.check_password(email, form.cleaned_data["password"])
+            if user:
+                signin.begin(request, user)
+                return redirect("mfa_verify" if mfa.is_enrolled(user) else "mfa_setup")
+            if signin.count_failure(request, email, "auth.login_failed"):
+                return _blocked(request)
+            error = NO_MATCH
     return _failed(request, "accounts/login.html", {"form": form, "error": error})
 
 
@@ -139,6 +146,11 @@ def account(request):
         codes = mfa.new_recovery_codes(user)
         record("auth.recovery_codes_created", "success", actor=user, target=user)
         return render(request, "accounts/recovery_codes.html", {"codes": codes})
+    # A borrowed session must not be a way to guess the password without limit.
+    if action == "password" and signin.is_blocked(request, user.email):
+        signin.record_blocked(user.email, "auth.login_failed", user)
+        logout(request)
+        return _blocked(request)
     form = PasswordForm(user, request.POST if action == "password" else None)
     if form.is_valid():
         services.change_password(
@@ -146,6 +158,11 @@ def account(request):
         )
         update_session_auth_hash(request, user)
         return redirect("account")
+    if form.has_error("current_password", "wrong"):
+        if signin.count_failure(request, user.email, "auth.login_failed", user):
+            logout(request)
+            return _blocked(request)
+        return _failed(request, "accounts/account.html", {"form": form})
     return render(request, "accounts/account.html", {"form": form})
 
 
