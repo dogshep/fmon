@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Recovery codes{% endblock %}
+{% block content %}
+  <h1>Recovery codes</h1>
+  <p>Each code signs you in once if you lose your authenticator. Store them somewhere safe:
+     they are not shown again.</p>
+  <ul>
+    {% for code in codes %}<li><code>{{ code }}</code></li>{% endfor %}
+  </ul>
+  <p><a href="{% url 'account' %}">I have saved them</a></p>
+{% endblock %}

@@ -7,6 +7,7 @@ Server-rendered pages; HTMX requests use the same routes and checks. No JSON API
 | `/login`, `/logout` | password, then second factor | anyone / signed in |
 | `/mfa/setup`, `/mfa/verify` | enrol, enter code or recovery code | after password |
 | `/account` | change own password, new recovery codes | signed in |
+| `/` | redirects to `/account` | signed in |
 | `/users`, `/users/new`, `/users/<id>` | create, disable, reset, set a temporary password, assign roles | Platform Admin, Client Admin (limited) |
 | `/clients`, `/clients/<id>` | list and view | assigned users |
 | `/clients/new`, `/clients/<id>/archive`, `/clients/<id>/remove` | lifecycle | Platform Admin |

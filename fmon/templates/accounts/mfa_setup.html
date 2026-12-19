@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Set up a second factor{% endblock %}
+{% block nav %}{% include "accounts/sign_out.html" %}{% endblock %}
+{% block content %}
+  <h1>Set up a second factor</h1>
+  <p>Scan this with an authenticator app, then enter the six-digit code it shows.</p>
+  <div class="qr" role="img" aria-label="QR code for your authenticator app">{{ qr|safe }}</div>
+  <p>Cannot scan? Enter this key by hand: <code>{{ secret }}</code></p>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="{% url 'mfa_setup' %}">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Confirm</button>
+  </form>
+{% endblock %}

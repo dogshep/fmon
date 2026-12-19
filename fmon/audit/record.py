@@ -14,7 +14,7 @@ ACTIONS = frozenset(
     """
     request
     auth.login auth.login_failed auth.locked auth.logout auth.mfa_enrolled auth.mfa_failed
-    auth.recovery_code_used auth.password_changed
+    auth.recovery_code_used auth.password_changed auth.recovery_codes_created
     access.denied
     user.created user.disabled user.enabled user.reset user.password_reset user.unlocked
     role.granted role.changed role.revoked

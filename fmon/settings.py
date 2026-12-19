@@ -1,6 +1,7 @@
 """All deployment values come from environment variables."""
 
 import os
+from datetime import timedelta
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
 
@@ -61,6 +62,7 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "fmon.middleware.ScopeMiddleware",
+    "fmon.access.AccessMiddleware",
 ]
 
 ROOT_URLCONF = "fmon.urls"
@@ -78,6 +80,40 @@ TEMPLATES = [
             ]
         },
     }
+]
+
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": f"django.contrib.auth.password_validation.{name}", "OPTIONS": options}
+    for name, options in (
+        ("UserAttributeSimilarityValidator", {"user_attributes": ("email", "display_name")}),
+        ("MinimumLengthValidator", {"min_length": 12}),
+        ("CommonPasswordValidator", {}),
+        ("NumericPasswordValidator", {}),
+    )
+]
+
+# 30 minutes idle; fmon.accounts.sessions adds the 12-hour maximum.
+SESSION_ENGINE = "fmon.accounts.sessions"
+SESSION_COOKIE_AGE = 30 * 60
+SESSION_SAVE_EVERY_REQUEST = True
+LOGIN_URL = "login"
+
+# Five failures, password or second factor, block that account from that address.
+AXES_FAILURE_LIMIT = 5
+AXES_COOLOFF_TIME = timedelta(minutes=15)
+AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]
+AXES_CLIENT_IP_CALLABLE = "fmon.context.client_ip"
+AXES_RESET_ON_SUCCESS = True
+AXES_DISABLE_ACCESS_LOG = True
+AXES_ENABLE_ADMIN = False
+# Never stored with a failed attempt.
+AXES_SENSITIVE_PARAMETERS = [
+    "password",
+    "code",
+    "current_password",
+    "new_password",
+    "confirm",
+    "csrfmiddlewaretoken",
 ]
 
 USE_I18N = False
@@ -109,12 +145,16 @@ LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
     "formatters": {"plain": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"}},
-    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "plain"}},
+    "handlers": {
+        "console": {"class": "logging.StreamHandler", "formatter": "plain"},
+        "discard": {"class": "logging.NullHandler"},
+    },
     "root": {"handlers": ["console"], "level": "WARNING"},
     "loggers": {
-        # Django's request log includes paths and exception values.
-        "django.request": {"handlers": [], "propagate": False},
-        "django.server": {"handlers": [], "propagate": False},
+        # Django's request log includes paths and exception values. With no handler at
+        # all Python would still print them, so these have one that drops them.
+        "django.request": {"handlers": ["discard"], "propagate": False},
+        "django.server": {"handlers": ["discard"], "propagate": False},
         "django.db.backends": {"level": "WARNING"},
     },
 }

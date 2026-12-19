@@ -9,7 +9,10 @@
 <body>
   <header>
     <span class="brand">FMON</span>
-    <nav>{% block nav %}{% endblock %}</nav>
+    <nav>{% block nav %}{% if user.is_authenticated %}
+      <a href="{% url 'account' %}">Account</a>
+      {% include "accounts/sign_out.html" %}
+    {% endif %}{% endblock %}</nav>
   </header>
   <main>{% block content %}{% endblock %}</main>
 </body>

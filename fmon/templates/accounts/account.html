@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Your account{% endblock %}
+{% block content %}
+  <h1>Your account</h1>
+  <p>{{ user.display_name }} ({{ user.email }})</p>
+
+  <h2>Change password</h2>
+  {% if user.must_change_password %}
+    <p class="error" role="alert">Your password is temporary. Choose a new one to continue.</p>
+  {% endif %}
+  <form method="post" action="{% url 'account' %}">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="password">
+    {{ form.as_p }}
+    <button type="submit">Change password</button>
+  </form>
+
+  <h2>Recovery codes</h2>
+  <p>Creating new codes makes the old ones stop working.</p>
+  <form method="post" action="{% url 'account' %}">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="codes">
+    <button type="submit">Create new recovery codes</button>
+  </form>
+{% endblock %}
