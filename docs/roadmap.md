@@ -1,8 +1,8 @@
 # Roadmap
 
-1. Foundation: clients, users, roles, encrypted credential storage, audit log (built; the Docker installation is verified, the timed quickstart run is not)
-2. FortiManager connector and fleet inventory
-3. CVE matching and fleet dashboard
+1. Foundation: clients, users, roles, encrypted credential storage, audit log (built and verified, including the Docker installation and the timed quickstart)
+2. CVE matching and fleet dashboard, with a manual and spreadsheet device list (spec: `specs/002-cve-matching`)
+3. FortiManager connector and fleet inventory (fills the same device list)
 4. Direct FortiGate connector and configuration backups
 5. Panorama connector
 6. On-site collector

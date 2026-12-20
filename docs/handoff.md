@@ -36,8 +36,10 @@ See "Open" in the review. The main one: adding an email that already has an acco
 Client Administrator that account's name and second-factor state.
 
 ## Next
-T088 (timed quickstart on a clean Linux host). After that, feature 2 (FortiManager
-connector) with `/speckit-specify`.
+Feature 2 (CVE matching) is specified in
+`specs/002-cve-matching/spec.md`; next is `/speckit-clarify` or `/speckit-plan`. Shep chose to
+build matching before the FortiManager connector, with a manual and spreadsheet device list that
+covers every FortiGate F-series and G-series model.
 
 - Every view needs `@access(...)` from `fmon.access`, or it is refused.
 - Every new route goes in `ROUTES` in `tests/isolation/test_route_matrix.py`.
