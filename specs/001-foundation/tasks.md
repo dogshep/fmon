@@ -103,11 +103,11 @@
 
 ### Packaging
 
-- [ ] T041 [US1] Write `Dockerfile` (Python 3.13 slim, `uv sync --locked --no-dev`, non-root user, `collectstatic`) and `.dockerignore` (excluding `.env`, `secrets/`, `.git`)
-- [ ] T042 [US1] Write `compose.yaml` and `Caddyfile`: services `caddy`, `app`, `db` (`postgres:18`, running `db/create_roles.sql` on first start through `db/init.sh`) and one-shot `migrate` (as `fmon_owner`); Caddy to app and app to PostgreSQL over Unix sockets on shared volumes; only Caddy publishes ports 80 and 443; Caddy overwrites the client-address header; public or internal certificate by host name; key file mounted as a Docker secret from `secrets/fmon.key`; the app entrypoint runs `check-key` before Gunicorn for the web server only, not for `generate-key`
-- [ ] T043 [US1] Write `compose.test.yaml` with a `test` service running `uv run pytest` against the `db` service with both roles
-- [ ] T044 [US1] Write `docs/install.md` (install part): prerequisites, `.env`, database passwords, key generation, key file permissions, start, `create-admin`, first sign-in; follow it once on a clean checkout
-- [ ] T045 [US1] Add job `compose` to `.github/workflows/ci.yml`: follow `docs/install.md` with throwaway values (`docker compose run --rm -T` piping the invented admin password to `create-admin`), then assert `/healthz` over HTTPS succeeds, `create-admin` again is refused, the app publishes no port, and replacing the key file makes the app refuse to start with a reason
+- [X] T041 [US1] Write `Dockerfile` (Python 3.13 slim, `uv sync --locked --no-dev`, non-root user, `collectstatic`) and `.dockerignore` (excluding `.env`, `secrets/`, `.git`)
+- [X] T042 [US1] Write `compose.yaml` and `Caddyfile`: services `caddy`, `app`, `db` (`postgres:18`, running `db/create_roles.sql` on first start through `db/init.sh`) and one-shot `migrate` (as `fmon_owner`); Caddy to app and app to PostgreSQL over Unix sockets on shared volumes; only Caddy publishes ports 80 and 443; Caddy overwrites the client-address header; public or internal certificate by host name; key file mounted as a Docker secret from `secrets/fmon.key`; the app entrypoint runs `check-key` before Gunicorn for the web server only, not for `generate-key`
+- [X] T043 [US1] Write `compose.test.yaml` with a `test` service running `uv run pytest` against the `db` service with both roles
+- [X] T044 [US1] Write `docs/install.md` (install part): prerequisites, `.env`, database passwords, key generation, key file permissions, start, `create-admin`, first sign-in; follow it once on a clean checkout
+- [X] T045 [US1] Add job `compose` to `.github/workflows/ci.yml`: follow `docs/install.md` with throwaway values (`docker compose run --rm -T` piping the invented admin password to `create-admin`), then assert `/healthz` over HTTPS succeeds, `create-admin` again is refused, the app publishes no port, and replacing the key file makes the app refuse to start with a reason
 
 **Checkpoint**: US1 works on its own. This is the MVP.
 
@@ -206,7 +206,7 @@ Uses only Phase 2 and US1 to run; client and credential entries appear once US2 
 - [X] T084 Run a security review of the whole diff and fix findings
 - [X] T085 [P] Record any significant decision made while implementing in `docs/adr/`
 - [X] T086 [P] Update `docs/handoff.md` and `docs/roadmap.md`
-- [ ] T087 Run `docker compose -f compose.yaml -f compose.test.yaml run --rm test`
+- [X] T087 Run `docker compose -f compose.yaml -f compose.test.yaml run --rm test`
 - [ ] T088 Run every scenario in quickstart.md on a clean Linux host or VM and time it (SC-001, under 30 minutes)
 
 ---

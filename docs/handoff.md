@@ -1,4 +1,4 @@
-# Handoff (2026-12-19, after Phase 7)
+# Handoff (2026-12-20, after the Docker check)
 
 ## Done
 - Vision, roadmap, constitution 1.0.0, feature 1 spec, plan and tasks.
@@ -11,22 +11,26 @@
 - Reviews: [constitution-review.md](../specs/001-foundation/checklists/constitution-review.md)
   lists what was fixed and what is open.
 
+## Verified with Docker (2026-12-20)
+- CI is green on GitHub: `test`, `compose` and `compose-tests` all passed on the first push.
+- T041 to T045 and T087: `docs/install.md` was followed end to end on Linux (Docker 29,
+  PostgreSQL 18, Caddy 2): build, key, start, interactive `create-admin` (a second run is
+  refused), browser sign-in with second-factor setup, Caddy root certificate copy, backup,
+  restore onto empty volumes, upgrade, key replacement with `rotate-key` (one credential
+  and one second factor re-encrypted, the app starts with only the new key), `unlock`,
+  `reset-password` and `reset-mfa`. A saved credential's secret was in neither a plain
+  `pg_dump` nor the container logs. Tests under Compose: 410 passed, 2 skipped.
+
 ## Not verified
-- **T041 to T045** (Dockerfile, compose, `docs/install.md`, CI compose jobs) have never run;
-  Docker's engine was not running on the development PC. A push (CI) or starting Docker
-  Desktop checks them.
-- **T087** (tests under Docker) and **T088** (quickstart on a clean Linux host, SC-001).
-- The new parts of `docs/install.md` (certificates, upgrade, key replacement) have not been run.
-  The backup and restore `pg_dump`/`pg_restore` steps were tried on local PostgreSQL only.
+- **T088** (every quickstart scenario on a clean Linux host, timed for SC-001).
 - No dependency vulnerability scan. Export time for a very large log was not measured.
-- Nothing has been pushed.
 
 ## For the maintainer to decide
 See "Open" in the review. The main one: adding an email that already has an account shows a
 Client Administrator that account's name and second-factor state.
 
 ## Next
-Push or start Docker, then T041 to T045, T087 and T088. After that, feature 2 (FortiManager
+T088 (timed quickstart on a clean Linux host). After that, feature 2 (FortiManager
 connector) with `/speckit-specify`.
 
 - Every view needs `@access(...)` from `fmon.access`, or it is refused.
