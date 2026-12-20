@@ -86,9 +86,21 @@ User story 2 (T035 to T054) is built: advisories are fetched and kept current.
 - Not tried against the live sites from a running install yet: Shep wants a live test once
   the device list pages (US5) are built too.
 
+User story 5 (T055 to T062) is built: device pages and spreadsheet import.
+- `fmon/devices/services.py`: `add`, `edit`, `archive`, `restore` check `device.manage`;
+  `create` and `update` keep the data rules for them and for the import. A changed version
+  clears open marks (`match.mark_cleared`, actor `system`, reason `version_changed`).
+- The form offers listed models in a select (short name first) and a typed field for any
+  other model; a product is posted as `vendor:product`.
+- `fmon/devices/importing.py`: a device is matched by serial, or by name when the row has
+  none. A row with an unreadable version is rejected in the import (a person can still save
+  one by hand, where it shows as unknown). Template rows starting with `#` are skipped.
+- The device page lists stored match rows only; the fix-all version and the fleet view come
+  with US3.
+
 ## Next
-User story 5 (the device list pages and spreadsheet import), then US3 and US4, as in
-`specs/002-cve-matching/tasks.md`. Then a live test with the worker running.
+The live test with the worker running, then US3 and US4, as in
+`specs/002-cve-matching/tasks.md`.
 
 - Every view needs `@access(...)` from `fmon.access`, or it is refused.
 - Every new route goes in `ROUTES` in `tests/isolation/test_route_matrix.py`.

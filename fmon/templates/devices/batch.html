@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Import of {{ batch.filename }}{% endblock %}
+{% block content %}
+  <h1>Import of {{ batch.filename }}</h1>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  {% if done %}
+    <p role="status">Imported: {{ done.created }} added, {{ done.updated }} updated, {{ done.unchanged }} unchanged, {{ done.rejected }} rows left out{% if done.failed %}, {{ done.failed }} could not be applied because the list changed since the preview{% endif %}.</p>
+  {% elif batch.state == "cancelled" %}
+    <p role="status">This import was cancelled. Nothing was changed.</p>
+  {% elif batch.state == "expired" %}
+    <p role="status">This preview expired after 24 hours. Nothing was changed; upload the file again.</p>
+  {% elif batch.state == "confirmed" %}
+    <p role="status">This import was confirmed.</p>
+  {% else %}
+    <p>{{ counts.new }} new, {{ counts.update }} to update, {{ counts.rejected }} cannot be read. Nothing has changed yet.</p>
+    <form method="post" action="{% url 'device_import_batch' client.pk batch.pk %}">
+      {% csrf_token %}
+      <button type="submit" name="action" value="confirm">Confirm import</button>
+      <button type="submit" name="action" value="cancel">Cancel</button>
+    </form>
+  {% endif %}
+  <table class="wide" aria-label="Rows">
+    <thead><tr><th scope="col">Row</th><th scope="col">Outcome</th><th scope="col">Device</th><th scope="col">Details</th></tr></thead>
+    <tbody>
+      {% for row in rows %}
+        <tr>
+          <td>{{ row.line }}</td>
+          <td>{% if row.outcome == "new" %}New{% elif row.outcome == "update" %}Update{% else %}Cannot be read{% endif %}</td>
+          <td>{{ row.values.name|default:"(no name)" }}</td>
+          <td>{% if row.outcome == "rejected" %}{{ row.reason }}{% elif row.outcome == "update" %}{% for key, change in row.differences.items %}{{ key }}: {{ change.0|default:"(empty)" }} to {{ change.1|default:"(empty)" }}{% if not forloop.last %}; {% endif %}{% empty %}No change{% endfor %}{% else %}{{ row.values.product }} {{ row.values.model }} {{ row.values.version }}{% endif %}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p><a href="{% url 'devices' client.pk %}">Back to devices</a></p>
+{% endblock %}

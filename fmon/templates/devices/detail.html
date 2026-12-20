@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ device.name }}{% endblock %}
+{% block content %}
+  <h1>{{ device.name }}</h1>
+  <p>{{ vendor_label }} {{ device.product }} of <a href="{% url 'devices' client.pk %}">{{ client.name }}</a>.{% if device.status == "archived" %} <strong>Archived</strong>: not matched against advisories.{% endif %}</p>
+  {% if can_manage %}
+    {% if device.status == "active" %}
+      <p><a href="{% url 'device_edit' device.pk %}">Edit</a> · <a href="{% url 'device_archive' device.pk %}">Archive</a></p>
+    {% else %}
+      <form method="post" action="{% url 'device_restore' device.pk %}">{% csrf_token %}<button type="submit">Restore</button></form>
+    {% endif %}
+  {% endif %}
+
+  <h2>Values</h2>
+  <table aria-label="Values">
+    <thead><tr><th scope="col">Value</th><th scope="col">Set to</th><th scope="col">Source</th></tr></thead>
+    <tbody>
+      {% for item in values %}
+        <tr>
+          <th scope="row">{{ item.label }}</th>
+          <td>{{ item.value|default:"Not given" }}{% if item.label == "Model" and item.value and not device.model_listed %} <span class="badge">model not in list</span>{% endif %}</td>
+          <td>{% if item.source %}{{ item.source }}, {{ item.at|slice:":16"|cut:"T" }} UTC{% endif %}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if device.version_state == "missing" %}<p role="status">No version entered, so every advisory about this product is unknown for this device.</p>{% endif %}
+  {% if device.version_state == "unknown" %}<p role="status">The version could not be read ({{ device.version_reason }}), so every advisory about this product is unknown for this device.</p>{% endif %}
+
+  <h2>Advisories</h2>
+  {% if matches %}
+    <table class="wide" aria-label="Advisories for this device">
+      <thead><tr><th scope="col">Advisory</th><th scope="col">Result</th><th scope="col">Fixed in</th><th scope="col">Based on</th></tr></thead>
+      <tbody>
+        {% for item in matches %}
+          <tr>
+            <td><a href="{% url 'advisory' item.advisory.pk %}">{{ item.advisory.source_id }}</a> {{ item.advisory.title }}</td>
+            <td><span class="result-{{ item.shown.result }}">{{ item.shown.label }}</span>{% if item.shown.reason_text %}: {{ item.shown.reason_text }}{% endif %}</td>
+            <td>{{ item.shown.fixed_version|default:"No fix named" }}{% if item.shown.fixed_other_branch %} (on another branch){% endif %}</td>
+            <td>Advisory revision {{ item.shown.revision_number }} of {{ item.shown.revision_at|date:"Y-m-d H:i" }} UTC; version {{ item.shown.device_version|default:"not given" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>No advisory lists this device as affected or unknown.</p>
+  {% endif %}
+
+  <h2>History</h2>
+  {% if changes %}
+    <ul class="list">
+      {% for change in changes %}
+        <li>{{ change.at|date:"Y-m-d H:i" }} UTC, {{ change.how }} by {{ change.by }}:
+          {% for key, before, after in change.items %}{{ key }} {% if change.edit %}{{ before|default:"(empty)" }} to {% endif %}{{ after|default:"(empty)" }}{% if not forloop.last %}; {% endif %}{% endfor %}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% endblock %}

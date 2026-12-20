@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Import devices into {{ client.name }}{% endblock %}
+{% block content %}
+  <h1>Import devices into {{ client.name }}</h1>
+  <p>Upload a CSV file (UTF-8, separated by commas or semicolons) or an Excel file (.xlsx, first sheet only), at most 5,000 rows and 5 MB. The first row names the columns, in any order; letter case does not matter. You see a preview first: nothing changes until you confirm.</p>
+  <p>Download a template: <a href="{% url 'device_template_xlsx' %}">Excel</a> or <a href="{% url 'device_template' %}">CSV</a>.</p>
+  <table class="wide" aria-label="Columns">
+    <thead><tr><th scope="col">Column</th><th scope="col">Needed</th><th scope="col">Accepted values</th><th scope="col">Example</th></tr></thead>
+    <tbody>
+      {% for column, needed, accepted, example in help %}
+        <tr><td><code>{{ column }}</code></td><td>{{ needed }}</td><td>{{ accepted }}</td><td><code>{{ example }}</code></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="{% url 'device_import' client.pk %}" enctype="multipart/form-data">
+    {% csrf_token %}
+    <label for="file">File</label>
+    <input id="file" name="file" type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
+    <button type="submit">Preview</button>
+  </form>
+  <p><a href="{% url 'devices' client.pk %}">Back to devices</a></p>
+{% endblock %}

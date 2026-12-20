@@ -6,6 +6,7 @@
   <p>Status: {{ client.get_status_display }}{% if client.status == "archived" %} (read only){% endif %}.
      Added {{ client.created_at|date:"Y-m-d H:i" }} UTC.</p>
 
+  <p><a href="{% url 'devices' client.pk %}">Devices</a></p>
   <p><a href="{% url 'credentials' client.pk %}">Credentials</a></p>
   {% if actions.rename %}<p><a href="{% url 'client_rename' client.pk %}">Rename</a></p>{% endif %}
   {% if actions.archive %}

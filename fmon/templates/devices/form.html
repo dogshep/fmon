@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{% if device %}Edit {{ device.name }}{% else %}Add a device{% endif %}{% endblock %}
+{% block content %}
+  <h1>{% if device %}Edit {{ device.name }}{% else %}Add a device to {{ client.name }}{% endif %}</h1>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="{% if device %}{% url 'device_edit' device.pk %}{% else %}{% url 'device_new' client.pk %}{% endif %}">
+    {% csrf_token %}
+    <label for="name">Name</label>
+    <input id="name" name="name" value="{{ values.name|default:'' }}" maxlength="150" required{% if not device %} autofocus{% endif %}>
+
+    <label for="product">Product</label>
+    <select id="product" name="product" required>
+      <option value="">Choose a product</option>
+      {% for vendor in vendors %}
+        <optgroup label="{{ vendor.label }}">
+          {% for product in vendor.products %}
+            {% with key=vendor.key|add:":"|add:product %}
+              <option value="{{ key }}"{% if key == selected_product %} selected{% endif %}>{{ product }}</option>
+            {% endwith %}
+          {% endfor %}
+        </optgroup>
+      {% endfor %}
+    </select>
+
+    <label for="model_choice">Model</label>
+    <select id="model_choice" name="model_choice">
+      <option value="">None, or typed below</option>
+      {% for vendor in vendors %}{% if vendor.models %}
+        <optgroup label="{{ vendor.label }} models">
+          {% for model in vendor.models %}
+            <option value="{{ model.name }}"{% if model.name == listed_model %} selected{% endif %}>{{ model.short_name }} ({{ model.name }})</option>
+          {% endfor %}
+        </optgroup>
+      {% endif %}{% endfor %}
+    </select>
+    <label for="model">Model not in the list (typed)</label>
+    <input id="model" name="model" value="{{ typed_model }}" maxlength="100">
+    <p class="hint">FortiGate models are listed. Type any other model, such as a Palo Alto firewall or a FortiManager; it is saved and labelled "model not in list".</p>
+
+    <label for="serial">Serial number (optional)</label>
+    <input id="serial" name="serial" value="{{ values.serial|default:'' }}" maxlength="100">
+
+    <label for="version">Version (optional)</label>
+    <input id="version" name="version" value="{{ values.version|default:'' }}" maxlength="100">
+    <p class="hint">As the device shows it, such as 7.4.5 or 11.1.6-h3.</p>
+
+    <button type="submit">{% if device %}Save changes{% else %}Add device{% endif %}</button>
+  </form>
+  <p><a href="{% if device %}{% url 'device' device.pk %}{% else %}{% url 'devices' client.pk %}{% endif %}">Cancel</a></p>
+{% endblock %}

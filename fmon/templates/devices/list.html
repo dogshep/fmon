@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Devices of {{ client.name }}{% endblock %}
+{% block content %}
+  <h1>{% if archived %}Archived devices{% else %}Devices{% endif %} of {{ client.name }}</h1>
+  {% if can_manage %}
+    <p><a href="{% url 'device_new' client.pk %}">Add a device</a> · <a href="{% url 'device_import' client.pk %}">Import from a spreadsheet</a></p>
+  {% endif %}
+  {% if rows %}
+    <table class="wide" aria-label="Devices">
+      <thead><tr><th scope="col">Name</th><th scope="col">Product</th><th scope="col">Model</th><th scope="col">Version</th><th scope="col">Results</th></tr></thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <td><a href="{% url 'device' row.device.pk %}">{{ row.device.name }}</a></td>
+            <td>{{ row.device.product }}</td>
+            <td>{{ row.device.model|default:"Not given" }}{% if row.device.model and not row.device.model_listed %} <span class="badge">model not in list</span>{% endif %}</td>
+            <td>{{ row.device.version|default:"Not given" }}{% if row.device.version_state == "unknown" %} <span class="badge">could not be read</span>{% endif %}</td>
+            <td>{% for label, count in row.counts %}{% if count %}{{ count }} {{ label }}{% if not forloop.last %}, {% endif %}{% endif %}{% endfor %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>{% if archived %}No archived devices.{% else %}No devices yet.{% endif %}</p>
+  {% endif %}
+  <p>{% if archived %}<a href="{% url 'devices' client.pk %}">Active devices</a>{% else %}<a href="{% url 'devices' client.pk %}?archived=1">Archived devices</a>{% endif %}
+     · <a href="{% url 'client' client.pk %}">Back to {{ client.name }}</a></p>
+{% endblock %}

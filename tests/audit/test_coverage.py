@@ -228,6 +228,8 @@ def test_no_route_changes_or_deletes_an_entry(users, clients):
         "<uuid:user_id>": other.pk,
         # Any value: these pages answer 404 for one that does not exist.
         "<uuid:advisory_id>": uuid.uuid4(),
+        "<uuid:batch_id>": uuid.uuid4(),
+        "<uuid:device_id>": uuid.uuid4(),
     }
     paths = []
     for route in routes(get_resolver().url_patterns):
