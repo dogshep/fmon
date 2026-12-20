@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Archive {{ client.name }}{% endblock %}
+{% block content %}
+  <h1>Archive {{ client.name }}?</h1>
+  <p>An archived client is read only: its credentials, name and roles cannot be changed.
+     It moves to the archived clients list, and its {{ assignments|length }}
+     role assignment{{ assignments|length|pluralize }} stay{{ assignments|length|pluralize:"s," }} in place.</p>
+  <p>You can restore it later.</p>
+  <form method="post" action="{% url 'client_archive' client.pk %}">
+    {% csrf_token %}
+    <button type="submit">Archive client</button>
+  </form>
+  <p><a href="{% url 'client' client.pk %}">Cancel</a></p>
+{% endblock %}

@@ -208,3 +208,15 @@ def test_single_organisation_needs_no_extra_setup(users, clients, browser_for):
     browser = browser_for(users["engineer"])
     assert browser.get("/clients").status_code == 200
     assert browser.get(f"/clients/{a.pk}").status_code == 200
+
+
+def test_archive_asks_first(admin, clients):
+    a, _ = clients
+    detail = admin.get(f"/clients/{a.pk}").content.decode()
+    assert f'href="/clients/{a.pk}/archive"' in detail
+    page = admin.get(f"/clients/{a.pk}/archive")
+    assert page.status_code == 200 and b"Archive client" in page.content
+    assert status_of(a) == "active" and entries("client.archived") == []
+    assert admin.post(f"/clients/{a.pk}/archive").status_code == 302
+    assert status_of(a) == "archived"
+    assert admin.get(f"/clients/{a.pk}/archive").url == f"/clients/{a.pk}"

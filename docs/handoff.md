@@ -78,6 +78,11 @@ For the web pages, set `FMON_DEBUG=1` and use `uv run --env-file .env fmon runse
   on `/account`, failed console commands in the audit log
   ([ADR 3](adr/0003-client-separation-in-the-database.md) records the separation design).
 
+- After the click-test (2026-12-20): archiving asks for confirmation on its own page; a
+  Client Administrator cannot change or remove their own role and is not shown account
+  actions they would be refused; static files that load are not recorded in the audit log;
+  `/audit` says so when From is not before To.
+
 ## Working agreements
 - Commit directly to `main`
 - All code written fresh; invented test data only

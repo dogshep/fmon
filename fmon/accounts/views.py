@@ -281,6 +281,8 @@ def user_detail(request, user_id):
         "roles": services.ROLE_NAMES.items(),
         "platform": actor.is_platform_admin,
         "is_self": person.pk == actor.pk,
+        "own_roles_locked": person.pk == actor.pk and not actor.is_platform_admin,
+        "manage_account": services.may_manage_account(actor, person),
         "error": error,
     }
     return render(request, "accounts/users/detail.html", context)

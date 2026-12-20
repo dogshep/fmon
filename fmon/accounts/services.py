@@ -204,6 +204,21 @@ def _limit(actor, target, own_page=None):
         permissions.refuse()
 
 
+def may_manage_account(actor, target):
+    """Whether _limit would let this administrator disable, reset or set a password."""
+    if target.pk == actor.pk:
+        return False
+    if actor.is_platform_admin:
+        return True
+    return not target.is_platform_admin and not _has_other_clients(target)
+
+
+def _not_own_role(actor, user):
+    """A Client Administrator cannot lower or remove their own role and lock themselves out."""
+    if _is_person(actor) and not actor.is_platform_admin and user.pk == actor.pk:
+        raise AccountError("You cannot change your own role; ask another administrator.")
+
+
 def _has_other_clients(user):
     with connection.cursor() as cursor:
         cursor.execute("SELECT fmon_user_has_other_clients(%s)", [user.pk])
@@ -328,6 +343,7 @@ def grant(actor, user, client, role):
 
 def change(actor, user, client, role):
     permissions.check(actor, ROLES_MANAGE, client)
+    _not_own_role(actor, user)
     _clean_role(role)
     assignment = _assignment(user, client)
     if assignment is None:
@@ -342,6 +358,7 @@ def change(actor, user, client, role):
 
 def revoke(actor, user, client):
     permissions.check(actor, ROLES_MANAGE, client)
+    _not_own_role(actor, user)
     assignment = _assignment(user, client)
     if assignment is None:
         raise AccountError("They have no role on that client.")
