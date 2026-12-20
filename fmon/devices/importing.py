@@ -302,16 +302,82 @@ def cancel(user, batch):
     )
 
 
+def column_help():
+    """Each column with whether it is needed, what it accepts and an example. Shown on the
+    import page and in both templates."""
+    known = list(vendors.all())
+    products = "; ".join(f"{vendor.key}: {', '.join(vendor.products)}" for vendor in known)
+    first = known[0]
+    model = first.models[0].name if first.models else ""
+    return [
+        (
+            "vendor",
+            "Required",
+            " or ".join(v.key for v in known) + " (the full name also works)",
+            first.key,
+        ),
+        ("product", "Required", products, next(iter(first.products))),
+        (
+            "model",
+            "Optional",
+            "a model from the list, by full or short name; any other model is saved and "
+            'labelled "model not in list"',
+            model,
+        ),
+        (
+            "serial",
+            "Optional",
+            "unique within the client; an existing serial updates that device",
+            "SN0000000001",
+        ),
+        (
+            "version",
+            "Optional",
+            "as the device shows it; a row whose version cannot be read is left out",
+            "7.4.5",
+        ),
+        (
+            "name",
+            "Required",
+            "unique within the client; without a serial, an existing name updates that device",
+            "branch-office-fw-01",
+        ),
+    ]
+
+
 def template():
-    """The empty import file, with the accepted values in "#" rows that the import skips."""
+    """The empty CSV template, with notes in "#" rows that the import skips."""
     out = io.StringIO()
     writer = csv.writer(out)
     writer.writerow(COLUMNS)
-    for vendor in vendors.all():
-        products = " or ".join(vendor.products)
-        writer.writerow([f"# vendor {vendor.key}: product {products}"])
-    writer.writerow(["# model: optional; a model such as FortiGate-60F or 60F"])
-    writer.writerow(["# serial: optional; one device per serial within the client"])
-    writer.writerow(["# version: optional; as the device shows it, such as 7.4.5"])
-    writer.writerow(["# name: required; one device per name within the client"])
+    for column, needed, accepted, example in column_help():
+        writer.writerow([f"# {column} ({needed.lower()}): {accepted}. Example: {example}"])
+    writer.writerow(["# Delete these # rows or leave them: the import skips them."])
+    return out.getvalue()
+
+
+def template_xlsx():
+    """The Excel template: the columns on the first sheet, notes on a second sheet."""
+    from openpyxl import Workbook
+    from openpyxl.styles import Font
+
+    book = Workbook()
+    sheet = book.active
+    sheet.title = "Devices"
+    sheet.append(list(COLUMNS))
+    for cell in sheet[1]:
+        cell.font = Font(bold=True)
+    for index, width in enumerate((12, 14, 20, 20, 12, 24), start=1):
+        sheet.column_dimensions[chr(64 + index)].width = width
+    notes = book.create_sheet("How to fill in")
+    notes.append(["Column", "Needed", "Accepted values", "Example"])
+    for cell in notes[1]:
+        cell.font = Font(bold=True)
+    for row in column_help():
+        notes.append(list(row))
+    notes.append([])
+    notes.append(["Only the first sheet is read. At most 5,000 rows and 5 MB."])
+    notes.column_dimensions["C"].width = 80
+    out = io.BytesIO()
+    book.save(out)
     return out.getvalue()

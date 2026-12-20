@@ -244,7 +244,7 @@ def device_import(request, client_id):
                 error = str(problem)
             else:
                 return redirect("device_import_batch", client.pk, batch.pk)
-    context = {"client": client, "error": error, "columns": importing.COLUMNS}
+    context = {"client": client, "error": error, "help": importing.column_help()}
     return render(request, "devices/import.html", context, status=400 if error else 200)
 
 
@@ -283,4 +283,15 @@ def device_import_batch(request, client_id, batch_id):
 def device_template(request):
     response = HttpResponse(importing.template(), content_type="text/csv; charset=utf-8")
     response["Content-Disposition"] = 'attachment; filename="fmon-devices.csv"'
+    return response
+
+
+@access(SIGNED_IN)
+@require_http_methods(["GET"])
+def device_template_xlsx(request):
+    response = HttpResponse(
+        importing.template_xlsx(),
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
+    response["Content-Disposition"] = 'attachment; filename="fmon-devices.xlsx"'
     return response

@@ -205,3 +205,24 @@ def test_template_lists_columns_and_values(users):
     assert "fortinet" in text and "PAN-OS" in text
     rows = importing.read(response.content)
     assert rows == []
+
+
+def test_excel_template_reads_back_empty_and_explains_columns(users):
+    import io
+
+    from openpyxl import load_workbook
+
+    browser = browser_for(users["viewer"])
+    response = browser.get("/devices/template.xlsx")
+    assert response.status_code == 200
+    assert importing.read(response.content) == []
+    book = load_workbook(io.BytesIO(response.content), read_only=True)
+    notes = [row[0] for row in book["How to fill in"].iter_rows(values_only=True) if row]
+    assert set(importing.COLUMNS) <= set(notes)
+
+
+def test_import_page_explains_each_column(clients, engineer):
+    page = engineer.get(f"/clients/{clients[0].pk}/devices/import").content.decode()
+    for column in importing.COLUMNS:
+        assert f"<code>{column}</code>" in page
+    assert "/devices/template.xlsx" in page and "/devices/template.csv" in page

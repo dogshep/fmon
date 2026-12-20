@@ -64,6 +64,7 @@ ROUTES = {
     "device_import": ("client", {"GET": WRITERS, "POST": WRITERS}),
     "device_import_batch": ("batch", {"GET": WRITERS, "POST": WRITERS}),
     "device_template": (None, {"GET": SIGNED_IN}),
+    "device_template_xlsx": (None, {"GET": SIGNED_IN}),
     "device": ("device", {"GET": ON_A}),
     "device_edit": ("device", {"GET": WRITERS, "POST": WRITERS}),
     "device_archive": ("device", {"GET": WRITERS, "POST": WRITERS}),
