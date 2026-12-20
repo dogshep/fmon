@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Import devices into {{ client.name }}{% endblock %}
+{% block content %}
+  <h1>Import devices into {{ client.name }}</h1>
+  <p>Upload a CSV (UTF-8, comma or semicolon) or Excel (.xlsx) file with the columns {{ columns|join:", " }} in its first row; at most 5,000 rows and 5 MB. A device whose serial number (or, without one, name) already exists is updated. You see a preview first: nothing changes until you confirm.</p>
+  <p><a href="{% url 'device_template' %}">Download the template</a></p>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="{% url 'device_import' client.pk %}" enctype="multipart/form-data">
+    {% csrf_token %}
+    <label for="file">File</label>
+    <input id="file" name="file" type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
+    <button type="submit">Preview</button>
+  </form>
+  <p><a href="{% url 'devices' client.pk %}">Back to devices</a></p>
+{% endblock %}

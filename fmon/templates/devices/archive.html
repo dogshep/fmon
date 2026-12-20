@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Archive {{ device.name }}{% endblock %}
+{% block content %}
+  <h1>Archive {{ device.name }}</h1>
+  <p>An archived device is no longer listed or matched against advisories. Its history is kept, and it can be restored.</p>
+  <form method="post" action="{% url 'device_archive' device.pk %}">
+    {% csrf_token %}
+    <button type="submit">Archive device</button>
+  </form>
+  <p><a href="{% url 'device' device.pk %}">Cancel</a></p>
+{% endblock %}

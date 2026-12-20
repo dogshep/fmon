@@ -1,0 +1,5 @@
+vendor,product,model,serial,version,name
+fortinet,FortiOS,FortiGate-60F,FGT60FTK00000001,7.4.5,alder-fw-01
+fortinet,FortiOS,100F,FGT1HFTK00000002,7.2.8,alder-fw-02
+paloalto,PAN-OS,PA-440,PA440000000003,11.1.6-h3,alder-pa-01
+Fortinet,FortiManager,FMG-VM64,,7.4.3,alder-fmg-01

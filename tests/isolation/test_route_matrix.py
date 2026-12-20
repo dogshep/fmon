@@ -14,6 +14,7 @@ from django.urls import URLResolver, get_resolver
 
 from fmon.clients.models import RoleAssignment
 from fmon.credentials import services as credentials
+from fmon.devices import importing as device_import
 from fmon.matching import recalc
 from fmon.scope import platform_scope
 from tests.accounts.helpers import enrol
@@ -58,11 +59,22 @@ ROUTES = {
     "advisories": (None, {"GET": SIGNED_IN}),
     # Every signed-in user sees the advisory; only its device section is scoped.
     "advisory": ("advisory", {"GET": SIGNED_IN}),
+    "devices": ("client", {"GET": ON_A}),
+    "device_new": ("client", {"GET": WRITERS, "POST": WRITERS}),
+    "device_import": ("client", {"GET": WRITERS, "POST": WRITERS}),
+    "device_import_batch": ("batch", {"GET": WRITERS, "POST": WRITERS}),
+    "device_template": (None, {"GET": SIGNED_IN}),
+    "device": ("device", {"GET": ON_A}),
+    "device_edit": ("device", {"GET": WRITERS, "POST": WRITERS}),
+    "device_archive": ("device", {"GET": WRITERS, "POST": WRITERS}),
+    "device_restore": ("device", {"POST": WRITERS}),
     "feeds": (None, {"GET": PLATFORM}),
     "feeds_settings": (None, {"POST": PLATFORM}),
     "feeds_refresh": (None, {"POST": PLATFORM}),
     "feeds_import": (None, {"GET": PLATFORM, "POST": PLATFORM}),
 }
+# Targets addressed by their client and their own ID.
+PAIRS = {"credential", "batch"}
 # Targets that exist for every signed-in user.
 SHARED = {"advisory"}
 # Who may open account pages at all. Everyone else is refused before any lookup.
@@ -108,6 +120,15 @@ class World:
                 matching_helpers.created_device(client, f"{client.name.split()[0].lower()}-fw-01")
                 for client in clients
             )
+            self.a_batch, self.b_batch = (
+                device_import.preview(
+                    users["platform_admin"],
+                    client,
+                    "list.csv",
+                    f"vendor,product,name\nfortinet,FortiOS,{client.name.split()[0]}-new\n".encode(),
+                )
+                for client in clients
+            )
         recalc.process_queue(limit=None)
 
     def browser(self, role):
@@ -121,12 +142,17 @@ class World:
         if kind == "advisory" and which != "missing":
             return self.advisory.pk
         if which == "missing":
-            return (uuid.uuid4(), uuid.uuid4()) if kind == "credential" else uuid.uuid4()
+            return (uuid.uuid4(), uuid.uuid4()) if kind in PAIRS else uuid.uuid4()
         if kind == "client":
             return (self.a if which == "a" else self.b).pk
         if kind == "credential":
             found = self.a_credential if which == "a" else self.b_credential
             return found.client_id, found.pk
+        if kind == "batch":
+            found = self.a_batch if which == "a" else self.b_batch
+            return found.client_id, found.pk
+        if kind == "device":
+            return (self.a_device if which == "a" else self.b_device).pk
         return (self.a_member if which == "a" else self.b_member).pk
 
     def path(self, name, kind, target):
@@ -134,7 +160,7 @@ class World:
 
         if kind is None:
             return reverse(name)
-        return reverse(name, args=target if kind == "credential" else [target])
+        return reverse(name, args=target if kind in PAIRS else [target])
 
     def hidden(self, role):
         """What this role must never see, as text."""

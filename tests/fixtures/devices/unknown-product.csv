@@ -1,0 +1,4 @@
+vendor,product,model,serial,version,name
+fortinet,FortiExample,,,1.0.0,cedar-x-01
+fortinet,FortiOS,,,7.4.5,cedar-fw-01
+example,Thing,,,1,cedar-t-01
