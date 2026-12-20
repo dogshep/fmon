@@ -64,7 +64,8 @@ def _text(value):
 
 def fleet_rows(filters):
     """(client id, cells) per device of the fleet view, in its order."""
-    for row in fleet.devices(fleet.matches(filters)):
+    devices_seen = fleet.active_devices(filters.given)
+    for row in fleet.devices(fleet.matches(filters, devices_seen), devices_seen):
         yield (
             row["client_id"],
             [

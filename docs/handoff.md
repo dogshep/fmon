@@ -106,9 +106,11 @@ User story 5 (T055 to T062) is built: device pages and spreadsheet import.
 
 ## User story 3 (T063-T070)
 - `/fleet` (`fmon/matching/fleet.py`): open matches of the user's clients, counts by result and
-  severity, devices worst first. Matches are read once and sorted in Python: correlated
-  subqueries per match were 8 s for a Platform Administrator at 50,000 matches; this is under
-  1 s (`tests/matching/test_performance.py`, marked slow).
+  severity, devices worst first. Each read is of one table (matches, devices, clients, marks,
+  revisions, CVEs) and they are joined and sorted in Python. Joins in SQL took 70 s at 50,000
+  matches when the planner's statistics dated from smaller tables, as in the full test run
+  in CI; this is under 1 s (`tests/matching/test_performance.py`, marked slow). Keep big
+  pages free of SQL joins and long id lists.
 - A match's score and severity are the vendor's, else the highest NVD values of its CVEs.
   `marked=1` shows matches with a mark in force (not cleared, review date not passed).
 - The device page shows the lowest version on its branch that fixes every affected,

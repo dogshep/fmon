@@ -77,15 +77,25 @@ def _from_row(device, row):
     )
 
 
-def _without_row(device, advisory, standard, current):
-    """None when the advisory is not about this device at all."""
+def _without_row(device, advisory, standard, current, decided=None):
+    """None when the advisory is not about this device at all.
+
+    ``decided`` caches the rules' answer by product, model and version, which is all they read
+    of a device, for pages that check many devices against one advisory.
+    """
     try:
         vendor = vendors.get(device.vendor)
     except KeyError:
         return None
     if advisory.withdrawn or not concerns(device, standard, vendor):
         return None
-    found = decide(device, standard, vendor, ranges_available=advisory.ranges_available)
+    key = (device.vendor, device.product, device.model, device.version)
+    if decided is not None and key in decided:
+        found = decided[key]
+    else:
+        found = decide(device, standard, vendor, ranges_available=advisory.ranges_available)
+        if decided is not None:
+            decided[key] = found
     basis = _basis(device, advisory)
     if found is not None and found.device_level:
         return Shown(device=device, result=m.UNKNOWN, reason=found.reason, **basis)
@@ -130,9 +140,14 @@ def for_advisory(advisory):
         for row in m.Match.objects.select_related("advisory_revision").filter(advisory=advisory)
     }
     found = []
+    decided = {}
     for device in visible_devices().filter(vendor=advisory.vendor).select_related("client"):
         row = rows.get(device.pk)
-        item = _from_row(device, row) if row else _without_row(device, advisory, standard, current)
+        item = (
+            _from_row(device, row)
+            if row
+            else _without_row(device, advisory, standard, current, decided)
+        )
         if item is not None:
             found.append(item)
     found.sort(

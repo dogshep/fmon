@@ -13,7 +13,7 @@ from fmon.matching import export, results
 from fmon.vendors.base import from_json
 
 from . import listing
-from .models import Advisory
+from .models import Advisory, Cve
 
 
 @access(SIGNED_IN)
@@ -62,7 +62,9 @@ def advisory_export(request, advisory_id):
 def advisory_detail(request, advisory_id):
     advisory = _advisory(advisory_id)
     standard = from_json(advisory.current_revision.normalized)
-    cves = [link.cve for link in advisory.cve_links.select_related("cve").order_by("cve__cve_id")]
+    # Two short reads rather than a join, whose plan can go wrong on stale statistics.
+    cve_ids = list(advisory.cve_links.values_list("cve_id", flat=True))
+    cves = list(Cve.objects.filter(pk__in=cve_ids).order_by("cve_id"))
     groups, counts = listing.device_groups(advisory)
     try:
         vendor_label = vendors.get(advisory.vendor).label
