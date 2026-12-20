@@ -158,3 +158,18 @@ def test_run_loop_stops_cleanly_on_sigterm():
         signal.signal(signal.SIGTERM, previous[0])
         signal.signal(signal.SIGINT, previous[1])
     assert 45 <= clock.now < 47
+
+
+def test_worker_command_shows_progress_lines(monkeypatch):
+    """The settings keep the root logger at WARNING; the worker's own lines must still show."""
+    import logging
+
+    from django.core.management import call_command
+
+    from fmon.feeds.management.commands import worker as command
+
+    monkeypatch.setattr(command, "Worker", lambda: type("Idle", (), {"run": lambda self: None})())
+    logger = logging.getLogger("fmon.worker")
+    monkeypatch.setattr(logger, "level", logger.level)
+    call_command("worker")
+    assert logger.isEnabledFor(logging.INFO)
