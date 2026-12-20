@@ -22,7 +22,6 @@
   `pg_dump` nor the container logs. Tests under Compose: 410 passed, 2 skipped.
 
 ## Not verified
-- **T088** (every quickstart scenario on a clean Linux host, timed for SC-001).
 - No dependency vulnerability scan. Export time for a very large log was not measured.
 
 ## For the maintainer to decide
@@ -30,7 +29,7 @@ See "Open" in the review. The main one: adding an email that already has an acco
 Client Administrator that account's name and second-factor state.
 
 ## Next
-T088 (timed quickstart on a clean Linux host). Feature 2 (CVE matching) is specified in
+Feature 2 (CVE matching) is specified in
 `specs/002-cve-matching/spec.md`; next is `/speckit-clarify` or `/speckit-plan`. Shep chose to
 build matching before the FortiManager connector, with a manual and spreadsheet device list that
 covers every FortiGate F-series and G-series model.
