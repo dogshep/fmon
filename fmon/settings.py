@@ -51,6 +51,10 @@ INSTALLED_APPS = [
     "fmon.clients",
     "fmon.credentials",
     "fmon.audit",
+    "fmon.advisories",
+    "fmon.devices",
+    "fmon.matching",
+    "fmon.feeds",
 ]
 
 MIDDLEWARE = [

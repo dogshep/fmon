@@ -1,0 +1,115 @@
+{
+ "document": {
+  "category": "csaf_security_advisory",
+  "csaf_version": "2.0",
+  "lang": "en",
+  "title": "Invented PAN-OS: example parser issue",
+  "publisher": {
+   "category": "vendor",
+   "name": "Example PSIRT",
+   "namespace": "https://example.invalid"
+  },
+  "notes": [
+   {
+    "category": "summary",
+    "title": "Summary",
+    "text": "Invented advisory PAN-SA-2099-0002 for tests."
+   },
+   {
+    "category": "general",
+    "title": "End-of-life versions",
+    "text": "Versions that reached end of life are presumed affected and were not evaluated."
+   },
+   {
+    "category": "legal_disclaimer",
+    "title": "Terms",
+    "text": "Invented terms."
+   }
+  ],
+  "references": [
+   {
+    "category": "self",
+    "summary": "Advisory",
+    "url": "https://security.example.invalid/PAN-SA-2099-0002"
+   }
+  ],
+  "tracking": {
+   "id": "PAN-SA-2099-0003",
+   "status": "final",
+   "version": "3",
+   "initial_release_date": "2099-03-10T16:00:00.000Z",
+   "current_release_date": "2099-03-12T09:30:00.000Z",
+   "revision_history": [
+    {
+     "date": "2099-03-10T16:00:00.000Z",
+     "number": "1",
+     "summary": "Initial publication"
+    }
+   ]
+  }
+ },
+ "product_tree": {
+  "branches": [
+   {
+    "category": "vendor",
+    "name": "Palo Alto Networks",
+    "branches": [
+     {
+      "category": "product_family",
+      "name": "PAN-OS",
+      "branches": [
+       {
+        "category": "product_name",
+        "name": "PAN-OS 11.1",
+        "branches": [
+         {
+          "category": "product_version_range",
+          "name": "vers:generic/PAN-OS<11.1.x",
+          "product": {
+           "name": "PAN-OS 11.1 PAN-OS<11.1.4",
+           "product_id": "PAN-OS-11.1"
+          }
+         },
+         {
+          "category": "product_version_range",
+          "name": "vers:generic/PAN-OS>=11.1.4",
+          "product": {
+           "name": "PAN-OS 11.1 PAN-OS>=11.1.4",
+           "product_id": "PAN-OS-11.1"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "vulnerabilities": [
+  {
+   "cve": "CVE-2099-1002",
+   "product_status": {
+    "known_affected": [
+     "PAN-OS-11.1"
+    ],
+    "fixed": [
+     "PAN-OS-11.1"
+    ]
+   },
+   "scores": [
+    {
+     "products": [
+      "PAN-OS-11.1"
+     ],
+     "cvss_v4": {
+      "version": "4.0",
+      "baseScore": 5.1,
+      "baseSeverity": "MEDIUM",
+      "vectorString": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N"
+     }
+    }
+   ]
+  }
+ ]
+}

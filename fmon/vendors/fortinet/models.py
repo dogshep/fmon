@@ -1,0 +1,131 @@
+"""FortiGate, FortiWiFi and FortiGate Rugged F-series and G-series hardware models.
+
+Compiled on 2026-12-20 from the "Introduction and supported models" section of the FortiOS
+release notes: 7.4.9 (docs.fortinet.com, including its special-branch models) and 7.6.0 and
+7.6.4, which also cover the 7.2 models of these series. Virtual machines, FortiFirewall and
+older series are left out. The 6000F and 7000F chassis run the separate FortiOS-6K7K build.
+
+Each row: name as Fortinet writes it, short name, family, platform. FortiWiFi and Rugged short
+names keep their prefix so that no two models share a short name.
+"""
+
+from fmon.vendors.base import Model
+
+PRODUCT = "FortiOS"
+
+_ROWS = (
+    ("FortiGate-30G", "30G", "desktop", "FortiOS"),
+    ("FortiGate-31G", "31G", "desktop", "FortiOS"),
+    ("FortiGate-40F", "40F", "desktop", "FortiOS"),
+    ("FortiGate-40F-3G4G", "40F-3G4G", "desktop", "FortiOS"),
+    ("FortiGate-50G", "50G", "desktop", "FortiOS"),
+    ("FortiGate-50G-5G", "50G-5G", "desktop", "FortiOS"),
+    ("FortiGate-50G-DSL", "50G-DSL", "desktop", "FortiOS"),
+    ("FortiGate-50G-SFP", "50G-SFP", "desktop", "FortiOS"),
+    ("FortiGate-50G-SFP-POE", "50G-SFP-POE", "desktop", "FortiOS"),
+    ("FortiGate-51G", "51G", "desktop", "FortiOS"),
+    ("FortiGate-51G-5G", "51G-5G", "desktop", "FortiOS"),
+    ("FortiGate-51G-SFP-POE", "51G-SFP-POE", "desktop", "FortiOS"),
+    ("FortiGate-60F", "60F", "desktop", "FortiOS"),
+    ("FortiGate-61F", "61F", "desktop", "FortiOS"),
+    ("FortiGate-70F", "70F", "desktop", "FortiOS"),
+    ("FortiGate-70G", "70G", "desktop", "FortiOS"),
+    ("FortiGate-70G-POE", "70G-POE", "desktop", "FortiOS"),
+    ("FortiGate-71F", "71F", "desktop", "FortiOS"),
+    ("FortiGate-71G", "71G", "desktop", "FortiOS"),
+    ("FortiGate-71G-POE", "71G-POE", "desktop", "FortiOS"),
+    ("FortiGate-80F", "80F", "desktop", "FortiOS"),
+    ("FortiGate-80F-BP", "80F-BP", "desktop", "FortiOS"),
+    ("FortiGate-80F-DSL", "80F-DSL", "desktop", "FortiOS"),
+    ("FortiGate-80F-POE", "80F-POE", "desktop", "FortiOS"),
+    ("FortiGate-81F", "81F", "desktop", "FortiOS"),
+    ("FortiGate-81F-POE", "81F-POE", "desktop", "FortiOS"),
+    ("FortiGate-90G", "90G", "desktop", "FortiOS"),
+    ("FortiGate-91G", "91G", "desktop", "FortiOS"),
+    ("FortiGate-100F", "100F", "mid-range", "FortiOS"),
+    ("FortiGate-101F", "101F", "mid-range", "FortiOS"),
+    ("FortiGate-120G", "120G", "mid-range", "FortiOS"),
+    ("FortiGate-121G", "121G", "mid-range", "FortiOS"),
+    ("FortiGate-200F", "200F", "mid-range", "FortiOS"),
+    ("FortiGate-201F", "201F", "mid-range", "FortiOS"),
+    ("FortiGate-200G", "200G", "mid-range", "FortiOS"),
+    ("FortiGate-201G", "201G", "mid-range", "FortiOS"),
+    ("FortiGate-400F", "400F", "mid-range", "FortiOS"),
+    ("FortiGate-401F", "401F", "mid-range", "FortiOS"),
+    ("FortiGate-600F", "600F", "mid-range", "FortiOS"),
+    ("FortiGate-601F", "601F", "mid-range", "FortiOS"),
+    ("FortiGate-700G", "700G", "mid-range", "FortiOS"),
+    ("FortiGate-701G", "701G", "mid-range", "FortiOS"),
+    ("FortiGate-900G", "900G", "mid-range", "FortiOS"),
+    ("FortiGate-901G", "901G", "mid-range", "FortiOS"),
+    ("FortiGate-1000F", "1000F", "high-end", "FortiOS"),
+    ("FortiGate-1001F", "1001F", "high-end", "FortiOS"),
+    ("FortiGate-1800F", "1800F", "high-end", "FortiOS"),
+    ("FortiGate-1801F", "1801F", "high-end", "FortiOS"),
+    ("FortiGate-2600F", "2600F", "high-end", "FortiOS"),
+    ("FortiGate-2601F", "2601F", "high-end", "FortiOS"),
+    ("FortiGate-3000F", "3000F", "high-end", "FortiOS"),
+    ("FortiGate-3001F", "3001F", "high-end", "FortiOS"),
+    ("FortiGate-3200F", "3200F", "high-end", "FortiOS"),
+    ("FortiGate-3201F", "3201F", "high-end", "FortiOS"),
+    ("FortiGate-3500F", "3500F", "high-end", "FortiOS"),
+    ("FortiGate-3501F", "3501F", "high-end", "FortiOS"),
+    ("FortiGate-3700F", "3700F", "high-end", "FortiOS"),
+    ("FortiGate-3701F", "3701F", "high-end", "FortiOS"),
+    ("FortiGate-3800G", "3800G", "high-end", "FortiOS"),
+    ("FortiGate-3801G", "3801G", "high-end", "FortiOS"),
+    ("FortiGate-4200F", "4200F", "high-end", "FortiOS"),
+    ("FortiGate-4201F", "4201F", "high-end", "FortiOS"),
+    ("FortiGate-4400F", "4400F", "high-end", "FortiOS"),
+    ("FortiGate-4401F", "4401F", "high-end", "FortiOS"),
+    ("FortiGate-4800F", "4800F", "high-end", "FortiOS"),
+    ("FortiGate-4801F", "4801F", "high-end", "FortiOS"),
+    ("FortiGate-6001F", "6001F", "high-end", "FortiOS-6K7K"),
+    ("FortiGate-6300F", "6300F", "high-end", "FortiOS-6K7K"),
+    ("FortiGate-6301F", "6301F", "high-end", "FortiOS-6K7K"),
+    ("FortiGate-6500F", "6500F", "high-end", "FortiOS-6K7K"),
+    ("FortiGate-6501F", "6501F", "high-end", "FortiOS-6K7K"),
+    ("FortiGate-7081F", "7081F", "high-end", "FortiOS-6K7K"),
+    ("FortiGate-7121F", "7121F", "high-end", "FortiOS-6K7K"),
+    ("FortiWiFi-30G", "FWF-30G", "wireless", "FortiOS"),
+    ("FortiWiFi-31G", "FWF-31G", "wireless", "FortiOS"),
+    ("FortiWiFi-40F", "FWF-40F", "wireless", "FortiOS"),
+    ("FortiWiFi-40F-3G4G", "FWF-40F-3G4G", "wireless", "FortiOS"),
+    ("FortiWiFi-50G", "FWF-50G", "wireless", "FortiOS"),
+    ("FortiWiFi-50G-5G", "FWF-50G-5G", "wireless", "FortiOS"),
+    ("FortiWiFi-50G-DSL", "FWF-50G-DSL", "wireless", "FortiOS"),
+    ("FortiWiFi-50G-SFP", "FWF-50G-SFP", "wireless", "FortiOS"),
+    ("FortiWiFi-51G", "FWF-51G", "wireless", "FortiOS"),
+    ("FortiWiFi-60F", "FWF-60F", "wireless", "FortiOS"),
+    ("FortiWiFi-61F", "FWF-61F", "wireless", "FortiOS"),
+    ("FortiWiFi-70G", "FWF-70G", "wireless", "FortiOS"),
+    ("FortiWiFi-70G-POE", "FWF-70G-POE", "wireless", "FortiOS"),
+    ("FortiWiFi-71G", "FWF-71G", "wireless", "FortiOS"),
+    ("FortiWiFi-80F-2R", "FWF-80F-2R", "wireless", "FortiOS"),
+    ("FortiWiFi-80F-2R-3G4G-DSL", "FWF-80F-2R-3G4G-DSL", "wireless", "FortiOS"),
+    ("FortiWiFi-81F-2R", "FWF-81F-2R", "wireless", "FortiOS"),
+    ("FortiWiFi-81F-2R-3G4G-DSL", "FWF-81F-2R-3G4G-DSL", "wireless", "FortiOS"),
+    ("FortiWiFi-81F-2R-POE", "FWF-81F-2R-POE", "wireless", "FortiOS"),
+    ("FortiWiFi-81F-2R-3G4G-POE", "FWF-81F-2R-3G4G-POE", "wireless", "FortiOS"),
+    ("FortiGateRugged-50G-5G", "FGR-50G-5G", "rugged", "FortiOS"),
+    ("FortiGateRugged-60F", "FGR-60F", "rugged", "FortiOS"),
+    ("FortiGateRugged-60F-3G4G", "FGR-60F-3G4G", "rugged", "FortiOS"),
+    ("FortiGateRugged-70F", "FGR-70F", "rugged", "FortiOS"),
+    ("FortiGateRugged-70F-3G4G", "FGR-70F-3G4G", "rugged", "FortiOS"),
+    ("FortiGateRugged-70G", "FGR-70G", "rugged", "FortiOS"),
+    ("FortiGateRugged-70G-5G-Dual", "FGR-70G-5G-Dual", "rugged", "FortiOS"),
+)
+
+
+MODELS = tuple(
+    Model(
+        name=name,
+        short_name=short,
+        family=family,
+        platform=platform,
+        product=PRODUCT,
+        # The order code, as people often type it.
+        aliases=(f"FG-{short}",) if name.startswith("FortiGate-") else (),
+    )
+    for name, short, family, platform in _ROWS
+)

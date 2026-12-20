@@ -9,4 +9,8 @@ urlpatterns = [
     path("", include("fmon.clients.urls")),
     path("", include("fmon.credentials.urls")),
     path("", include("fmon.audit.urls")),
+    path("", include("fmon.advisories.urls")),
+    path("", include("fmon.devices.urls")),
+    path("", include("fmon.matching.urls")),
+    path("", include("fmon.feeds.urls")),
 ]

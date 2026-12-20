@@ -14,3 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
   with key rotation.
 - An append-only audit log with search and CSV export.
 - Installation with Docker Compose and HTTPS, and console commands for recovery.
+- CVE matching (feature 2, in progress): vendor advisories matched against a device list.
+
+### Dependencies
+
+- `defusedxml`: vendor RSS feeds and spreadsheet files are untrusted XML; it blocks entity
+  expansion and external entities (feature 2 research, section 8).
+- `openpyxl`: reads device lists kept as Excel files, in read-only mode (feature 2 research,
+  section 13).

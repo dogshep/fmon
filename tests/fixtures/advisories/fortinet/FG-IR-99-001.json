@@ -1,0 +1,274 @@
+{
+ "document": {
+  "category": "csaf_security_advisory",
+  "csaf_version": "2.0",
+  "lang": "en-US",
+  "title": "Invented heap overflow in an example daemon",
+  "publisher": {
+   "category": "vendor",
+   "name": "Example Vendor PSIRT",
+   "namespace": "https://example.invalid"
+  },
+  "notes": [
+   {
+    "category": "summary",
+    "title": "Summary",
+    "text": "Invented: an example daemon may overflow a buffer."
+   },
+   {
+    "category": "legal_disclaimer",
+    "title": "Disclaimer",
+    "text": "Invented text."
+   }
+  ],
+  "references": [
+   {
+    "category": "self",
+    "summary": "Advisory",
+    "url": "https://fortiguard.example.invalid/psirt/FG-IR-99-001"
+   }
+  ],
+  "tracking": {
+   "id": "FG-IR-99-001",
+   "status": "final",
+   "version": "0",
+   "initial_release_date": "2099-01-14T00:00:00",
+   "current_release_date": "2099-02-03T00:00:00",
+   "revision_history": [
+    {
+     "date": "2099-01-14T00:00:00",
+     "number": "0",
+     "summary": "Initial release"
+    }
+   ],
+   "generator": {
+    "engine": {
+     "name": "invented"
+    }
+   }
+  }
+ },
+ "product_tree": {
+  "branches": [
+   {
+    "category": "vendor",
+    "name": "Fortinet",
+    "branches": [
+     {
+      "category": "product_name",
+      "name": "FortiOS",
+      "branches": [
+       {
+        "category": "product_version",
+        "name": "7.6.0",
+        "product": {
+         "name": "FortiOS 7.6.0",
+         "product_id": "FortiOS-7.6.0"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "7.6.1",
+        "product": {
+         "name": "FortiOS 7.6.1",
+         "product_id": "FortiOS-7.6.1"
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": ">=7.4.0|<=7.4.5",
+        "product": {
+         "name": "FortiOS >=7.4.0|<=7.4.5",
+         "product_id": "FortiOS >=7.4.0|<=7.4.5"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "7.4.6",
+        "product": {
+         "name": "FortiOS 7.4.6",
+         "product_id": "FortiOS-7.4.6"
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": ">=7.2.0|<=7.2.10",
+        "product": {
+         "name": "FortiOS >=7.2.0|<=7.2.10",
+         "product_id": "FortiOS >=7.2.0|<=7.2.10"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "7.2.11",
+        "product": {
+         "name": "FortiOS 7.2.11",
+         "product_id": "FortiOS-7.2.11"
+        }
+       }
+      ]
+     },
+     {
+      "category": "product_name",
+      "name": "FortiOS-6K7K",
+      "branches": [
+       {
+        "category": "product_version_range",
+        "name": ">=7.4.0|<=7.4.3",
+        "product": {
+         "name": "FortiOS-6K7K >=7.4.0|<=7.4.3",
+         "product_id": "FortiOS-6K7K >=7.4.0|<=7.4.3"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "7.4.4",
+        "product": {
+         "name": "FortiOS-6K7K 7.4.4",
+         "product_id": "FortiOS-6K7K-7.4.4"
+        }
+       }
+      ]
+     },
+     {
+      "category": "product_name",
+      "name": "FortiManager",
+      "branches": [
+       {
+        "category": "product_version_range",
+        "name": ">=7.4.0|<=7.4.11",
+        "product": {
+         "name": "FortiManager >=7.4.0|<=7.4.11",
+         "product_id": "FortiManager >=7.4.0|<=7.4.11"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "7.4.12",
+        "product": {
+         "name": "FortiManager 7.4.12",
+         "product_id": "FortiManager-7.4.12"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "vulnerabilities": [
+  {
+   "cve": "CVE-2099-0001",
+   "product_status": {
+    "known_affected": [
+     "FortiOS-7.6.0",
+     "FortiOS >=7.4.0|<=7.4.5",
+     "FortiOS >=7.2.0|<=7.2.10"
+    ],
+    "known_not_affected": [
+     "FortiOS-7.6.1",
+     "FortiOS-7.4.6",
+     "FortiOS-7.2.11"
+    ]
+   },
+   "remediations": [
+    {
+     "category": "vendor_fix",
+     "details": "FortiOS 7.6: Upgrade to 7.6.1 or above\nFortiOS 7.4: Upgrade to 7.4.6 or above\nFortiOS 7.2: Upgrade to 7.2.11 or above",
+     "product_ids": [
+      "FortiOS-7.6.0",
+      "FortiOS >=7.4.0|<=7.4.5",
+      "FortiOS >=7.2.0|<=7.2.10"
+     ]
+    }
+   ],
+   "scores": [
+    {
+     "products": [
+      "FortiOS-7.6.0",
+      "FortiOS >=7.4.0|<=7.4.5",
+      "FortiOS >=7.2.0|<=7.2.10"
+     ],
+     "cvss_v3": {
+      "version": "3.1",
+      "baseScore": 7.5,
+      "baseSeverity": "HIGH",
+      "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N"
+     }
+    }
+   ],
+   "notes": [
+    {
+     "category": "description",
+     "text": "Workaround: turn off the example daemon."
+    }
+   ]
+  },
+  {
+   "cve": "CVE-2099-0001",
+   "product_status": {
+    "known_affected": [
+     "FortiOS-6K7K >=7.4.0|<=7.4.3"
+    ],
+    "known_not_affected": [
+     "FortiOS-6K7K-7.4.4"
+    ]
+   },
+   "remediations": [
+    {
+     "category": "vendor_fix",
+     "details": "FortiOS-6K7K 7.4: Upgrade to 7.4.4 or above",
+     "product_ids": [
+      "FortiOS-6K7K >=7.4.0|<=7.4.3"
+     ]
+    }
+   ],
+   "scores": [
+    {
+     "products": [
+      "FortiOS-6K7K >=7.4.0|<=7.4.3"
+     ],
+     "cvss_v3": {
+      "version": "3.1",
+      "baseScore": 7.2,
+      "baseSeverity": "HIGH",
+      "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N"
+     }
+    }
+   ]
+  },
+  {
+   "cve": "CVE-2099-0001",
+   "product_status": {
+    "known_affected": [
+     "FortiManager >=7.4.0|<=7.4.11"
+    ],
+    "known_not_affected": [
+     "FortiManager-7.4.12"
+    ]
+   },
+   "remediations": [
+    {
+     "category": "vendor_fix",
+     "details": "FortiManager 7.4: Upgrade to 7.4.12 or above",
+     "product_ids": [
+      "FortiManager >=7.4.0|<=7.4.11"
+     ]
+    }
+   ],
+   "scores": [
+    {
+     "products": [
+      "FortiManager >=7.4.0|<=7.4.11"
+     ],
+     "cvss_v3": {
+      "version": "3.1",
+      "baseScore": 6.1,
+      "baseSeverity": "MEDIUM",
+      "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N"
+     }
+    }
+   ]
+  }
+ ]
+}
