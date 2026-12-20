@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Advisories{% endblock %}
+{% block content %}
+  <h1>Advisories</h1>
+  {% include "feeds/_freshness.html" %}
+  <form method="get" action="{% url 'advisories' %}" class="filters">
+    <label for="f-q">ID, CVE or title</label>
+    <input id="f-q" name="q" value="{{ given.q|default:'' }}" maxlength="100">
+    <label for="f-vendor">Vendor</label>
+    <select id="f-vendor" name="vendor">
+      <option value="">Any</option>
+      {% for vendor in vendors %}<option value="{{ vendor.key }}"{% if given.vendor == vendor.key %} selected{% endif %}>{{ vendor.label }}</option>{% endfor %}
+    </select>
+    <label for="f-product">Product</label>
+    <select id="f-product" name="product">
+      <option value="">Any</option>
+      {% for product in products %}<option{% if given.product == product %} selected{% endif %}>{{ product }}</option>{% endfor %}
+    </select>
+    <label for="f-severity">Vendor severity</label>
+    <select id="f-severity" name="severity">
+      <option value="">Any</option>
+      {% for severity in severities %}<option{% if given.severity == severity %} selected{% endif %}>{{ severity }}</option>{% endfor %}
+    </select>
+    <label><input type="checkbox" name="kev" value="1" class="check"{% if given.kev == "1" %} checked{% endif %}> Known exploited only</label>
+    <button type="submit">Filter</button>
+  </form>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  {% if advisories %}
+    <table class="wide" aria-label="Advisories">
+      <thead><tr><th scope="col">Advisory</th><th scope="col">Title</th><th scope="col">Vendor severity</th><th scope="col">Published</th></tr></thead>
+      <tbody>
+        {% for advisory in advisories %}
+          <tr>
+            <td><a href="{% url 'advisory' advisory.pk %}">{{ advisory.source_id }}</a>{% if advisory.known_exploited %} <span class="badge kev">Known exploited</span>{% endif %}{% if advisory.withdrawn %} <span class="badge">Withdrawn</span>{% endif %}</td>
+            <td>{{ advisory.title }}</td>
+            <td>{{ advisory.current_revision.vendor_severity|default:"Not given" }}{% if advisory.current_revision.vendor_score is not None %} ({{ advisory.current_revision.vendor_score }}){% endif %}</td>
+            <td>{{ advisory.published_at|date:"Y-m-d"|default:"Unknown" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="hint">Page {{ page.number }} of {{ page.paginator.num_pages }}, {{ page.paginator.count }} advisories.
+      {% if page.has_previous %}<a href="?{{ query }}{% if query %}&amp;{% endif %}page={{ page.previous_page_number }}">Previous page</a>{% endif %}
+      {% if page.has_next %}<a href="?{{ query }}{% if query %}&amp;{% endif %}page={{ page.next_page_number }}">Next page</a>{% endif %}
+    </p>
+  {% else %}
+    <p>No advisories match.</p>
+  {% endif %}
+{% endblock %}

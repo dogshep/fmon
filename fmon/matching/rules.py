@@ -118,6 +118,12 @@ def _past_with_fix(versions, version, branch):
     )
 
 
+def concerns(device, standard, vendor):
+    """Whether the advisory is about the device's product or one of its platforms."""
+    family = vendor.products.get(device.product, (device.product,))
+    return any(s.product in family for s in (*standard.products, *standard.problems))
+
+
 def decide(device, standard, vendor, *, ranges_available=True):
     # Rule 1: withdrawn, or not about this product or platform.
     if standard.withdrawn:

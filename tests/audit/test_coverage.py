@@ -5,6 +5,7 @@ user, client, action and time. Nothing on any route can alter what was recorded
 (story 4, scenario 3). All data is invented.
 """
 
+import uuid
 from datetime import UTC, datetime, timedelta
 from io import StringIO
 
@@ -225,6 +226,8 @@ def test_no_route_changes_or_deletes_an_entry(users, clients):
         "<uuid:client_id>": a.pk,
         "<uuid:credential_id>": credential.pk,
         "<uuid:user_id>": other.pk,
+        # Any value: these pages answer 404 for one that does not exist.
+        "<uuid:advisory_id>": uuid.uuid4(),
     }
     paths = []
     for route in routes(get_resolver().url_patterns):

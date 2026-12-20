@@ -35,12 +35,28 @@
 See "Open" in the review. The main one: adding an email that already has an account shows a
 Client Administrator that account's name and second-factor state.
 
+## Feature 2 progress (2026-12-20)
+Phases 1 and 2 and user story 1 (T001 to T034) are built: the MVP. Advisories stored from
+vendor CSAF files are matched against devices and shown per client on `/advisories/<id>`.
+- Vendor modules: `fmon/vendors/fortinet` and `fmon/vendors/paloalto` (versions, CSAF parsers,
+  model list); shared CSAF reading in `fmon/vendors/csaf.py`; the core sees only
+  `fmon/vendors/base.py` and the registry (`tests/vendors/test_core_is_neutral.py`).
+- The model list (100 F and G models) comes from the FortiOS 7.4.9, 7.6.0 and 7.6.4 release
+  notes. FortiWiFi and Rugged short names keep their prefix (`FWF-60F`) so that none repeat.
+- Result rules: `fmon/matching/rules.py`. Rule 6 reads "past the affected range below the
+  version, with a fix named in between", so a gap between two ranges on one branch (Palo Alto
+  hotfix lines) is not affected when its fix is named. A version below every range on a listed
+  branch stays unknown (rule 8).
+- Known-answer set: 31 advisories and 59 devices in `tests/fixtures/`; the expected results in
+  `known-answers.json` came from a separate small oracle written from the data model's rules.
+- `fmon/devices/services.create` has no permission check yet; user story 5 adds the pages
+  and checks. Advisories can only be loaded by code until user story 2 (`fmon feeds import`).
+- Not done yet: the worker, fetching, the import command and page (US2); rotate-key does not
+  yet re-encrypt the NVD key, which US2 adds with the key setting.
+
 ## Next
-Feature 2 (CVE matching) is specified in
-`specs/002-cve-matching/spec.md` and planned in `plan.md` beside it (CSAF from both vendors, NVD,
-CISA KEV, a new `worker` service as the only container with network) and broken into 83 tasks in `tasks.md`. Next is `/speckit-implement`, starting with phases 1 and 2 and user story 1. Shep chose to
-build matching before the FortiManager connector, with a manual and spreadsheet device list that
-covers every FortiGate F-series and G-series model.
+User story 2 (T035 to T054): the audited HTTP client, sources, refresh runs, import, `/feeds`
+and the worker service. Then US5, US3 and US4 as in `specs/002-cve-matching/tasks.md`.
 
 - Every view needs `@access(...)` from `fmon.access`, or it is refused.
 - Every new route goes in `ROUTES` in `tests/isolation/test_route_matrix.py`.

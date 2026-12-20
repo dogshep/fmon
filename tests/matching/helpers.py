@@ -1,5 +1,6 @@
 """Invented records for matching tests. Callers set a scope."""
 
+import hashlib
 from datetime import timedelta
 
 from django.utils import timezone
@@ -60,3 +61,29 @@ def everything(client, user, adv, name):
         advisory_revision=adv.current_revision,
     )
     return made
+
+
+def stored_advisory(name="FG-IR-99-101"):
+    """A known-answer advisory, stored as the worker would."""
+    from fmon.advisories import services
+    from fmon.vendors import get
+    from tests.matching.known import ADVISORIES
+
+    standard = get("fortinet").parse_advisory((ADVISORIES / f"{name}.json").read_bytes())
+    return services.store("fortinet", standard, {}, "fetch")
+
+
+def created_device(client, name, version="7.4.1"):
+    """A device that FG-IR-99-101 affects, created as a person would."""
+    from fmon.audit.record import CONSOLE
+    from fmon.devices import services
+
+    values = {
+        "vendor": "fortinet",
+        "product": "FortiOS",
+        "model": "FortiGate-60F",
+        "serial": "FGT60FTK" + hashlib.sha256(name.encode()).hexdigest()[:8].upper(),
+        "name": name,
+        "version": version,
+    }
+    return services.create(client, values, kind="person", by=None, actor=CONSOLE)
