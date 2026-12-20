@@ -159,6 +159,8 @@ class Cve(models.Model):
     nvd_severity = models.CharField(max_length=10, blank=True)
     cna_score = models.FloatField(null=True)
     nvd_changed_at = models.DateTimeField(null=True)
+    # NVD's vulnerable CPE matches (feeds.nvd); None until read, [] when NVD lists none.
+    nvd_ranges = models.JSONField(null=True, default=None)
     collected_at = models.DateTimeField(null=True)
     kev = models.BooleanField(default=False)
     kev_added_at = models.DateField(null=True)

@@ -11,7 +11,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from fmon import vendors
-from fmon.advisories import services
+from fmon.advisories import nvd_ranges, services
 from fmon.advisories.models import Advisory, RefreshRun
 from fmon.audit.record import record
 from fmon.clients import permissions
@@ -123,6 +123,10 @@ def _store_csaf(name, document, collected_by, actor, counts, run, outcome):
         .first()
     )
     advisory = services.store(vendor.key, parsed, document, collected_by, actor=actor)
+    if nvd_ranges.needs_nvd(parsed):
+        nvd_ranges.fill(
+            Advisory.objects.select_related("current_revision").get(pk=advisory.pk), actor=actor
+        )
     number = Advisory.objects.values_list("current_revision__number", flat=True).get(pk=advisory.pk)
     key = "new" if before is None else "changed" if number != before else "unchanged"
     counts[key] += 1
@@ -162,6 +166,7 @@ def import_file(name, data, *, user=None, actor=None):
         else:
             records, *_ = nvd.read(data)
             changed = sum(nvd.save(r) for r in records)
+            nvd_ranges.fill_for({r.cve_id for r in records}, actor=actor)
             counts = {"records": len(records), "changed": changed}
             if changed:
                 services.bump_generation()

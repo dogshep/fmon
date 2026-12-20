@@ -7,7 +7,15 @@ None for "not affected" or "not about this device".
 
 from dataclasses import dataclass
 
-from fmon.vendors.base import AFFECTED, NOT_AFFECTED, Unparsed, contains, find_model, from_json
+from fmon.vendors.base import (
+    AFFECTED,
+    NOT_AFFECTED,
+    NVD_RANGES,
+    Unparsed,
+    contains,
+    find_model,
+    from_json,
+)
 
 from . import models as m
 
@@ -182,7 +190,9 @@ def decide(device, standard, vendor, *, ranges_available=True):
 
     branch = vendor.branch(version)
     if branch in versions.listed_branches():
-        if _past_with_fix(versions, version, branch):
+        # NVD lists the vulnerable versions themselves: on a listed branch, any other version
+        # is not affected (an "and lower" range ends at the last affected version).
+        if standard.ranges_from == NVD_RANGES or _past_with_fix(versions, version, branch):
             return None
         return _unknown(m.NOT_SETTLED)
 

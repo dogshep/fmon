@@ -34,6 +34,8 @@ class Shown:
     device_version_at: object = None
     version_source: dict = field(default_factory=dict)
     match: object = None
+    # "nvd" when the advisory revision's ranges come from NVD.
+    ranges_from: str = ""
 
     @property
     def label(self):
@@ -54,6 +56,7 @@ def _basis(device, advisory):
         "device_version": device.version,
         "device_version_at": device.updated_at,
         "version_source": device.sources.get("version") or {},
+        "ranges_from": revision.normalized.get("ranges_from", ""),
     }
 
 
@@ -70,6 +73,7 @@ def _from_row(device, row):
         device_version_at=row.device_version_at,
         version_source=device.sources.get("version") or {},
         match=row,
+        ranges_from=row.advisory_revision.normalized.get("ranges_from", ""),
     )
 
 

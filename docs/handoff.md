@@ -98,8 +98,14 @@ User story 5 (T055 to T062) is built: device pages and spreadsheet import.
 - The device page lists stored match rows only; the fix-all version and the fleet view come
   with US3.
 
+## Live test (2026-12-20, on Hestia)
+- Feeds, backfill, import and device pages ran against the real sources.
+- Found and fixed: the worker log was empty (root logger at WARNING); older advisories had no
+  version ranges, so FMON now takes NVD's when the vendor file has none (research section 5);
+  device value times lacked a space.
+
 ## Next
-The live test with the worker running, then US3 and US4, as in
+Finish the live test plan's checks on the NVD ranges, then US3 and US4, as in
 `specs/002-cve-matching/tasks.md`.
 
 - Every view needs `@access(...)` from `fmon.access`, or it is refused.

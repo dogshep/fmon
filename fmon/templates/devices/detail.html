@@ -19,7 +19,7 @@
         <tr>
           <th scope="row">{{ item.label }}</th>
           <td>{{ item.value|default:"Not given" }}{% if item.label == "Model" and item.value and not device.model_listed %} <span class="badge">model not in list</span>{% endif %}</td>
-          <td>{% if item.source %}{{ item.source }}, {{ item.at|slice:":16"|cut:"T" }} UTC{% endif %}</td>
+          <td>{% if item.source %}{{ item.source }}, {{ item.at|slice:":10" }} {{ item.at|slice:"11:16" }} UTC{% endif %}</td>
         </tr>
       {% endfor %}
     </tbody>
@@ -37,7 +37,7 @@
             <td><a href="{% url 'advisory' item.advisory.pk %}">{{ item.advisory.source_id }}</a> {{ item.advisory.title }}</td>
             <td><span class="result-{{ item.shown.result }}">{{ item.shown.label }}</span>{% if item.shown.reason_text %}: {{ item.shown.reason_text }}{% endif %}</td>
             <td>{{ item.shown.fixed_version|default:"No fix named" }}{% if item.shown.fixed_other_branch %} (on another branch){% endif %}</td>
-            <td>Advisory revision {{ item.shown.revision_number }} of {{ item.shown.revision_at|date:"Y-m-d H:i" }} UTC; version {{ item.shown.device_version|default:"not given" }}</td>
+            <td>Advisory revision {{ item.shown.revision_number }} of {{ item.shown.revision_at|date:"Y-m-d H:i" }} UTC{% if item.shown.ranges_from == "nvd" %}, version ranges from NVD{% endif %}; version {{ item.shown.device_version|default:"not given" }}</td>
           </tr>
         {% endfor %}
       </tbody>

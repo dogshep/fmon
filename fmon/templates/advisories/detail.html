@@ -3,6 +3,7 @@
 {% block content %}
   <h1>{{ advisory.source_id }}: {{ advisory.title }}</h1>
   {% if advisory.withdrawn %}<p class="error" role="status">The vendor has withdrawn this advisory. It matches no device.</p>{% endif %}
+  {% if standard.ranges_from == "nvd" %}<p role="status">The vendor's file gives no version ranges for this advisory, so the ranges below come from NVD's records of its CVEs. Check the vendor advisory before acting on a result.</p>{% endif %}
   {% if not advisory.ranges_available %}<p class="error" role="status">The affected version ranges are not available, so every device of its product is shown as unknown.</p>{% endif %}
   <p>{{ vendor_label }}.
     Published {{ advisory.published_at|date:"Y-m-d"|default:"on an unknown date" }}, last changed by the vendor {{ advisory.source_changed_at|date:"Y-m-d H:i"|default:"on an unknown date" }} UTC.
