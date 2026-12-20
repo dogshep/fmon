@@ -99,6 +99,12 @@ It reaches these sites over HTTPS (port 443) only:
 
 Every call, refused or failed, is in the audit log as `feed.fetched`.
 
+**Version ranges from NVD.** Some advisories have no machine-readable file from the vendor, or
+one that lists no products (many older Fortinet and Palo Alto Networks advisories). For those,
+FMON uses the vulnerable versions NVD lists for the advisory's CVEs, and says so on the advisory
+and on each result ("version ranges from NVD"). A version outside NVD's ranges on a listed branch
+is not affected. When the vendor later publishes a file with ranges, it replaces NVD's.
+
 **Proxy.** If outbound traffic must go through a proxy, set it in `.env`; the worker uses it:
 
 ```sh

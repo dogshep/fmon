@@ -16,6 +16,9 @@ INTERVAL_STATUSES = (AFFECTED, NOT_AFFECTED)
 # What a branch newer than every branch an advisory lists means for a vendor.
 UNLISTED_NEWER = (NOT_AFFECTED, "unknown")
 
+# StandardAdvisory.ranges_from when the ranges come from NVD, not the vendor's file.
+NVD_RANGES = "nvd"
+
 # Bumped when the shape of the standard records changes; stored with each revision.
 RECORDS_VERSION = 1
 
@@ -89,10 +92,12 @@ class StandardAdvisory:
     products: tuple = ()
     problems: tuple = ()
     withdrawn: bool = False
+    # "nvd" when the products' ranges come from NVD because the vendor's file has none.
+    ranges_from: str = ""
 
     def product_data(self):
         """What decides matches: the records that a new revision is made for."""
-        return {
+        data = {
             "products": [asdict(p) for p in self.products],
             "problems": [asdict(p) for p in self.problems],
             "withdrawn": self.withdrawn,
@@ -100,6 +105,9 @@ class StandardAdvisory:
             "vendor_severity": self.vendor_severity,
             "notes": self.notes,
         }
+        if self.ranges_from:
+            data["ranges_from"] = self.ranges_from
+        return data
 
 
 @dataclass(frozen=True)

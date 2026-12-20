@@ -45,6 +45,7 @@ class Worker:
         if self.stopping:
             return
         if refresh.due():
+            log.info("refresh started")
             result = refresh.run("schedule", sleep=self.nvd_sleep, **self._options())
             log.info("refresh finished: %s", result.outcome)
             if not result.counts.get("stopped"):
@@ -52,6 +53,7 @@ class Worker:
             recalc.process_queue(limit=None)
             return
         if refresh.sweep_due():
+            log.info("weekly sweep started")
             result = refresh.sweep(**self._options())
             log.info("weekly sweep finished: %s", result.outcome)
             recalc.process_queue(limit=None)

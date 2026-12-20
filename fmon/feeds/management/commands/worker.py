@@ -11,5 +11,6 @@ class Command(BaseCommand):
     help = "Run the worker: refresh schedule, backfill, weekly sweep, recalculation queue."
 
     def handle(self, *args, **options):
-        logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
+        # The root logger is set to WARNING in settings, so basicConfig would do nothing here.
+        logging.getLogger("fmon.worker").setLevel(logging.INFO)
         Worker().run()

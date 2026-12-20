@@ -11,10 +11,11 @@ from dataclasses import dataclass, field
 from datetime import timedelta
 
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
 from fmon import vendors
-from fmon.advisories import services
+from fmon.advisories import nvd_ranges, services
 from fmon.advisories.models import (
     FETCH,
     KEV,
@@ -44,6 +45,7 @@ BACKFILL_TRIES = 3
 NO_CSAF = (
     "The vendor offers no CSAF file for this advisory, so its version ranges are not available."
 )
+UNREADABLE_FILE = "The vendor's file for this advisory could not be read: {}"
 ALL = ("fortinet", PALOALTO, NVD, KEV)
 
 
@@ -189,6 +191,10 @@ def _store_items(vendor, collected, run, collected_by, actor):
         advisory = services.store(
             vendor.key, parsed, _raw(item.fetched.document), collected_by, actor=actor
         )
+        if nvd_ranges.needs_nvd(parsed):
+            nvd_ranges.fill(
+                Advisory.objects.select_related("current_revision").get(pk=advisory.pk), actor=actor
+            )
         Advisory.objects.filter(pk=advisory.pk).update(
             source_url=item.fetched.url[:500],
             etag=item.fetched.etag[:200],
@@ -238,9 +244,8 @@ def _collect_nvd(calls, new_cve_ids, since, now):
     collected = Collected(NVD)
     with platform_scope():
         known = set(AdvisoryCve.objects.values_list("cve__cve_id", flat=True))
-        uncollected = (
-            set(Cve.objects.filter(collected_at=None).values_list("cve_id", flat=True)) & known
-        )
+        never_read = Q(collected_at=None) | Q(nvd_ranges__isnull=True)
+        uncollected = set(Cve.objects.filter(never_read).values_list("cve_id", flat=True)) & known
     wanted = sorted(uncollected | (new_cve_ids - known))
     records = []
     try:
@@ -384,6 +389,7 @@ def _store(results, refresh_run, actor, now, collected_by=FETCH):
             if result.source == NVD:
                 changed = sum(nvd.save(r, now) for r in result.records)
                 cve_changes += changed
+                nvd_ranges.fill_for({r.cve_id for r in result.records}, actor=actor)
                 counts[NVD] = {"fetched": len(result.records), "changed": changed}
             elif result.source == KEV:
                 changed = kev.apply(result.entries)
@@ -489,6 +495,7 @@ def _backfill_find(calls, vendor, cpes, cursor):
                 )
                 if found.cve_id not in entry["cves"]:
                     entry["cves"].append(found.cve_id)
+                entry.setdefault("nvd", {})[found.cve_id] = [dict(r) for r in found.ranges]
     if following is None:
         cursor["cpe"] += 1
         cursor["start"] = 0
@@ -520,15 +527,22 @@ def _backfill_fetch(calls, vendor, cursor, actor, limit):
         if run is None:
             run = _start("backfill", None)
         with platform_scope(), transaction.atomic():
-            if ref is None:
+            problem = NO_CSAF if ref is None else _unreadable(vendor, collected, run, actor)
+            if problem:
                 standard = StandardAdvisory(
                     source_id=source_id,
                     title=source_id,
                     cves=tuple(entry["cves"]),
-                    problems=(Problem(entry["product"], NO_CSAF),),
+                    problems=(Problem(entry["product"], problem),),
                 )
-                services.store(vendor.key, standard, {"no_csaf": True}, FETCH, actor=actor)
-                counts = {"new": 1, "ranges_unavailable": 1}
+                raw = {"no_csaf": True} if ref is None else {"unreadable": True}
+                advisory = services.store(vendor.key, standard, raw, FETCH, actor=actor)
+                _keep_nvd_ranges(entry.get("nvd") or {})
+                filled = nvd_ranges.fill(
+                    Advisory.objects.select_related("current_revision").get(pk=advisory.pk),
+                    actor=actor,
+                )
+                counts = {"new": 1, "ranges_from_nvd" if filled else "ranges_unavailable": 1}
             else:
                 counts = _store_items(vendor, collected, run, FETCH, actor)
             run.counts = _add(run.counts, {vendor.key: counts})
@@ -539,6 +553,21 @@ def _backfill_fetch(calls, vendor, cursor, actor, limit):
             )
     if run is not None:
         _finish(run, "success", run.counts, actor)
+
+
+def _unreadable(vendor, collected, run, actor):
+    """The problem to store when the backfill's one file was rejected, else ""."""
+    item = collected.items[0] if collected.items else None
+    if item is None or not isinstance(item.parsed, Rejected):
+        return ""
+    reject(vendor.key, item.ref.source_id, item.ref.url, item.parsed.reason, run, actor)
+    return UNREADABLE_FILE.format(item.parsed.reason)
+
+
+def _keep_nvd_ranges(found):
+    """Save the ranges the backfill read from NVD onto CVEs not read from NVD yet."""
+    for cve_id, ranges in found.items():
+        Cve.objects.filter(cve_id=cve_id, nvd_ranges__isnull=True).update(nvd_ranges=ranges)
 
 
 def _add(total, more):
