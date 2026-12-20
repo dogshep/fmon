@@ -42,6 +42,8 @@ SWEEP_EVERY = timedelta(days=7)
 # Advisories the backfill fetches in one step, between queue checks.
 BACKFILL_STEP = 10
 BACKFILL_TRIES = 3
+# NVD calls that may fail one after another before a refresh stops asking NVD.
+NVD_FAILURES_IN_A_ROW = 3
 NO_CSAF = (
     "The vendor offers no CSAF file for this advisory, so its version ranges are not available."
 )
@@ -72,6 +74,8 @@ class Collected:
     records: list = field(default_factory=list)
     changed_ids: set = field(default_factory=set)
     entries: dict = field(default_factory=dict)
+    # True when changes since the last success were not all read: keep that time.
+    behind: bool = False
 
 
 def _never():
@@ -248,15 +252,30 @@ def _collect_nvd(calls, new_cve_ids, since, now):
         uncollected = set(Cve.objects.filter(never_read).values_list("cve_id", flat=True)) & known
     wanted = sorted(uncollected | (new_cve_ids - known))
     records = []
-    try:
-        client = calls.nvd()
-        for cve_id in wanted:
+    client = calls.nvd()
+    in_a_row = 0
+    for cve_id in wanted:
+        # One CVE that fails stays unread for the next run; the rest are still saved.
+        try:
             found = client.by_id(cve_id)
-            records.append(found or nvd.CveRecord(cve_id))
-        if since is not None:
+        except (FetchError, nvd.NvdError) as error:
+            collected.failures.append(f"{cve_id}: {error}")
+            in_a_row += 1
+            if in_a_row >= NVD_FAILURES_IN_A_ROW:
+                break
+            continue
+        in_a_row = 0
+        records.append(found or nvd.CveRecord(cve_id))
+    if in_a_row >= NVD_FAILURES_IN_A_ROW:
+        collected.behind = True
+    elif since is not None:
+        try:
             records += [r for r in client.changed(since, now) if r.cve_id in known]
-    except (FetchError, nvd.NvdError) as error:
-        collected.error = str(error)
+        except (FetchError, nvd.NvdError) as error:
+            collected.failures.append(f"changes: {error}")
+            collected.behind = True
+    if collected.failures and not records:
+        collected.error = collected.failures[0]
         return collected
     collected.records = records
     collected.changed_ids = {
@@ -319,7 +338,7 @@ def _mark_sources(results, now):
         if result.error or result.failures:
             source.last_failure_at = now
             source.last_failure_reason = (result.error or "; ".join(result.failures))[:500]
-        if not result.error:
+        if not result.error and not result.behind:
             source.last_success_at = now
         source.save()
 

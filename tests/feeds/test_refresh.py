@@ -258,3 +258,51 @@ def test_backfill_failure_is_recorded_and_retried():
     assert refresh.backfill_step("fortinet", transport=fake, sleep=lambda s: None)
     assert "backfill" in source("fortinet").last_failure_reason
     assert source("fortinet").backfill_cursor == {}
+
+
+def nvd_answer(cve_id):
+    item = {"cve": {"id": cve_id, "descriptions": [{"lang": "en", "value": "Invented."}]}}
+    return json.dumps(
+        {"resultsPerPage": 1, "startIndex": 0, "totalResults": 1, "vulnerabilities": [item]}
+    ).encode()
+
+
+def advisory_with_cves(*cve_ids):
+    from fmon.advisories import services
+    from fmon.vendors.base import Problem, StandardAdvisory
+
+    standard = StandardAdvisory(
+        source_id="FG-IR-99-400", cves=cve_ids, problems=(Problem("FortiOS", "none"),)
+    )
+    with platform_scope():
+        services.store("fortinet", standard, {}, "fetch")
+
+
+def test_one_nvd_timeout_keeps_the_other_cves():
+    advisory_with_cves("CVE-2099-4001", "CVE-2099-4002", "CVE-2099-4003")
+    fake = Fake()
+    fake.when(lambda u: query(u, "cveId") == "CVE-2099-4002", TimeoutError())
+    fake.when(lambda u: query(u, "cveId").startswith("CVE-2099-400"), nvd_answer_for)
+    result = run(fake, sources=["nvd"])
+    assert result.outcome == "partial"
+    with platform_scope():
+        read = dict(Cve.objects.values_list("cve_id", "collected_at"))
+    assert read["CVE-2099-4001"] is not None and read["CVE-2099-4003"] is not None
+    assert read["CVE-2099-4002"] is None  # read again next time
+    assert "CVE-2099-4002" in source("nvd").last_failure_reason
+
+
+def test_nvd_stops_after_failures_in_a_row_and_keeps_its_last_success():
+    advisory_with_cves(*(f"CVE-2099-410{n}" for n in range(5)))
+    fake = Fake()
+    fake.when(lambda u: query(u, "cveId") == "CVE-2099-4100", nvd_answer_for)
+    fake.when(lambda u: u.startswith(NVD), TimeoutError())
+    result = run(fake, sources=["nvd"])
+    assert result.outcome == "partial"
+    asked = [query(r.full_url, "cveId") for r in fake.requests]
+    assert len(asked) == 1 + refresh.NVD_FAILURES_IN_A_ROW
+    assert source("nvd").last_success_at is None
+
+
+def nvd_answer_for(url):
+    return nvd_answer(query(url, "cveId"))
