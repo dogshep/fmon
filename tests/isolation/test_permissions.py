@@ -21,8 +21,14 @@ TABLE = {
     p.CLIENT_CREATE: {"platform_admin"},
     p.CLIENT_ARCHIVE: {"platform_admin"},
     p.CLIENT_REMOVE: {"platform_admin"},
+    p.DEVICE_VIEW: ALL_ROLES,
+    p.MATCH_VIEW: ALL_ROLES,
+    p.DEVICE_MANAGE: {"platform_admin", "client_admin", "engineer"},
+    p.MATCH_MARK: {"platform_admin", "client_admin", "engineer"},
+    p.FEEDS_MANAGE: {"platform_admin"},
 }
-WRITES = {p.CREDENTIAL_MANAGE, p.CLIENT_RENAME, p.ROLES_MANAGE}
+WRITES = {p.CREDENTIAL_MANAGE, p.CLIENT_RENAME, p.ROLES_MANAGE, p.DEVICE_MANAGE, p.MATCH_MARK}
+PLATFORM_WIDE = {p.CLIENT_CREATE, p.FEEDS_MANAGE}
 
 
 def outcome(user, action, client):
@@ -40,7 +46,7 @@ def outcome(user, action, client):
 def test_permission_table(users, clients, role, action):
     a, b = clients
     user = users[role]
-    if action == p.CLIENT_CREATE:
+    if action in PLATFORM_WIDE:
         expected = "allowed" if role == "platform_admin" else "refused"
         assert outcome(user, action, None) == expected
         return
@@ -79,6 +85,13 @@ def test_archived_clients_are_read_only(users, clients, role):
     assert outcome(users[role], p.CLIENT_VIEW, a) == "allowed"
     for action in WRITES:
         assert outcome(users[role], action, a) == "refused"
+    for action in (p.DEVICE_VIEW, p.MATCH_VIEW):
+        assert outcome(users[role], action, a) == "allowed"
+
+
+def test_the_permission_table_matches_the_code():
+    assert p.TABLE == TABLE
+    assert p.WRITES == WRITES
 
 
 def test_removed_clients_do_not_exist(users, clients):

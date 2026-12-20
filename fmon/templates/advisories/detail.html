@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{{ advisory.source_id }}{% endblock %}
+{% block content %}
+  <h1>{{ advisory.source_id }}: {{ advisory.title }}</h1>
+  {% if advisory.withdrawn %}<p class="error" role="status">The vendor has withdrawn this advisory. It matches no device.</p>{% endif %}
+  {% if not advisory.ranges_available %}<p class="error" role="status">The affected version ranges are not available, so every device of its product is shown as unknown.</p>{% endif %}
+  <p>{{ vendor_label }}.
+    Published {{ advisory.published_at|date:"Y-m-d"|default:"on an unknown date" }}, last changed by the vendor {{ advisory.source_changed_at|date:"Y-m-d H:i"|default:"on an unknown date" }} UTC.
+    {% if advisory.collected_by == "fetch" %}Collected{% else %}Imported{% endif %} {{ advisory.collected_at|date:"Y-m-d H:i" }} UTC.
+    {% if advisory.url %}<a href="{{ advisory.url }}" rel="noopener noreferrer">Vendor advisory</a>{% endif %}</p>
+  {% if known_exploited %}<p><span class="badge kev">Known exploited</span> At least one CVE is in the CISA known exploited catalogue.</p>{% endif %}
+  {% include "feeds/_freshness.html" %}
+
+  <h2>Scores and CVEs</h2>
+  <p>Vendor score (highest CVSS base score in the advisory): {% if revision.vendor_score is not None %}{{ revision.vendor_score }} {{ revision.vendor_severity }}{% else %}not given{% endif %}.</p>
+  {% if cves %}
+    <table class="wide" aria-label="CVEs">
+      <thead><tr><th scope="col">CVE</th><th scope="col">NVD score</th><th scope="col">Known exploited</th><th scope="col">Description</th></tr></thead>
+      <tbody>
+        {% for cve in cves %}
+          <tr>
+            <td>{{ cve.cve_id }}</td>
+            <td>{% if cve.nvd_score is not None %}{{ cve.nvd_score }} {{ cve.nvd_severity }}{% else %}Not yet collected{% endif %}</td>
+            <td>{% if cve.kev %}Yes{% if cve.kev_added_at %}, added {{ cve.kev_added_at|date:"Y-m-d" }}{% endif %}{% if cve.kev_ransomware == "Known" %}, used in ransomware{% endif %}{% else %}No{% endif %}</td>
+            <td>{{ cve.description|default:"Not yet collected" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+
+  {% if standard.products %}
+    <h2>Versions in the advisory</h2>
+    <ul class="list">
+      {% for product in standard.products %}
+        <li><strong>{{ product.product }}</strong>:
+          {% for interval in product.intervals %}{% if interval.status == "affected" %}affected {% else %}not affected {% endif %}{% if interval.start %}from {{ interval.start }}{% if not interval.start_inclusive %} (excluded){% endif %} {% endif %}{% if interval.end %}to {{ interval.end }}{% if not interval.end_inclusive %} (excluded){% endif %}{% endif %}{% if not forloop.last %}; {% endif %}{% endfor %}.
+          {% if product.fixed %}Fixed in {{ product.fixed|join:", " }}.{% else %}No fixed version given.{% endif %}
+          {% if product.models %}Only models {{ product.models|join:", " }}.{% endif %}
+          {% if product.condition %}Condition: {{ product.condition }}{% endif %}
+          {% if product.eol_presumed %}Branches past end of life are presumed affected.{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+  {% if standard.problems %}
+    <ul class="list">{% for problem in standard.problems %}<li class="error">{{ problem.product }}: {{ problem.reason }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% if standard.notes %}<h2>Notes from the vendor</h2><p class="notes">{{ standard.notes|linebreaksbr }}</p>{% endif %}
+
+  <h2>Your devices</h2>
+  {% if groups %}
+    <ul class="counts" aria-label="Devices by result">
+      {% for key, label, count in count_rows %}<li class="result-{{ key }}">{{ label }}: {{ count }}</li>{% endfor %}
+    </ul>
+    {% for group in groups %}
+      <h3>{{ group.client.name }}</h3>
+      <table class="wide" aria-label="Devices of {{ group.client.name }}">
+        <thead><tr><th scope="col">Device</th><th scope="col">Result</th><th scope="col">Fixed version</th><th scope="col">Based on</th></tr></thead>
+        <tbody>
+          {% for row in group.rows %}
+            <tr>
+              <td>{{ row.device.name }}{% if row.device.model %}<br><span class="hint">{{ row.device.model }}</span>{% endif %}</td>
+              <td><span class="result result-{{ row.result }}">{{ row.label }}</span>{% if row.reason_text %}<br><span class="hint">{{ row.reason_text }}</span>{% endif %}</td>
+              <td>{% if row.fixed_version %}{{ row.fixed_version }}{% if row.fixed_other_branch %} (on another branch){% endif %}{% elif row.result == "not_affected" %}{% else %}Not known{% endif %}</td>
+              <td>revision {{ row.revision_number }} of {{ row.revision_at|date:"Y-m-d H:i" }} UTC; version {{ row.device_version|default:"not entered" }}{% if row.device_version_at %} of {{ row.device_version_at|date:"Y-m-d H:i" }} UTC{% endif %},
+                {% if row.version_source.kind == "person" %}entered by {{ row.entered_by|default:"a person" }}{% elif row.version_source.kind == "import" %}imported from a spreadsheet{% else %}collected{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endfor %}
+  {% else %}
+    <p>None of your clients has a device this advisory is about.</p>
+  {% endif %}
+
+  <h2>Revision history</h2>
+  <ul class="list">
+    {% for item in revisions %}<li>Revision {{ item.number }}, {{ item.created_at|date:"Y-m-d H:i" }} UTC{% if item.vendor_score is not None %}, vendor score {{ item.vendor_score }}{% endif %}</li>{% endfor %}
+  </ul>
+  <p><a href="{% url 'advisories' %}">All advisories</a></p>
+{% endblock %}

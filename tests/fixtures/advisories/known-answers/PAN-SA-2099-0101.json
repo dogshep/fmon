@@ -1,0 +1,127 @@
+{
+ "document": {
+  "category": "csaf_security_advisory",
+  "csaf_version": "2.0",
+  "lang": "en",
+  "title": "Invented PAN-OS-shaped advisory PAN-SA-2099-0101",
+  "publisher": {
+   "category": "vendor",
+   "name": "Example PSIRT",
+   "namespace": "https://example.invalid"
+  },
+  "notes": [
+   {
+    "category": "summary",
+    "title": "Summary",
+    "text": "Invented advisory PAN-SA-2099-0101."
+   }
+  ],
+  "references": [
+   {
+    "category": "self",
+    "summary": "Advisory",
+    "url": "https://security.example.invalid/PAN-SA-2099-0101"
+   }
+  ],
+  "tracking": {
+   "id": "PAN-SA-2099-0101",
+   "status": "final",
+   "version": "0",
+   "initial_release_date": "2099-04-01T00:00:00",
+   "current_release_date": "2099-04-02T00:00:00",
+   "revision_history": [
+    {
+     "date": "2099-04-01T00:00:00",
+     "number": "0",
+     "summary": "Initial"
+    }
+   ]
+  }
+ },
+ "product_tree": {
+  "branches": [
+   {
+    "category": "vendor",
+    "name": "Palo Alto Networks",
+    "branches": [
+     {
+      "category": "product_family",
+      "name": "PAN-OS",
+      "branches": [
+       {
+        "category": "product_name",
+        "name": "PAN-OS 11.2",
+        "branches": [
+         {
+          "category": "product_version_range",
+          "name": "vers:generic/PAN-OS<11.2.4-h4",
+          "product": {
+           "name": "PAN-OS 11.2",
+           "product_id": "PAN-OS-11.2-0"
+          }
+         }
+        ]
+       },
+       {
+        "category": "product_name",
+        "name": "PAN-OS 11.1",
+        "branches": [
+         {
+          "category": "product_version_range",
+          "name": "vers:generic/PAN-OS<11.1.6-h1",
+          "product": {
+           "name": "PAN-OS 11.1",
+           "product_id": "PAN-OS-11.1-0"
+          }
+         }
+        ]
+       },
+       {
+        "category": "product_name",
+        "name": "PAN-OS 10.2",
+        "branches": [
+         {
+          "category": "product_version_range",
+          "name": "vers:generic/PAN-OS<10.2.10-h14",
+          "product": {
+           "name": "PAN-OS 10.2",
+           "product_id": "PAN-OS-10.2-0"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "vulnerabilities": [
+  {
+   "cve": "CVE-2099-1200",
+   "product_status": {
+    "known_affected": [
+     "PAN-OS-11.2-0",
+     "PAN-OS-11.1-0",
+     "PAN-OS-10.2-0"
+    ],
+    "known_not_affected": []
+   },
+   "scores": [
+    {
+     "products": [
+      "PAN-OS-11.2-0",
+      "PAN-OS-11.1-0",
+      "PAN-OS-10.2-0"
+     ],
+     "cvss_v3": {
+      "version": "3.1",
+      "baseScore": 6.5,
+      "baseSeverity": "MEDIUM",
+      "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N"
+     }
+    }
+   ]
+  }
+ ]
+}

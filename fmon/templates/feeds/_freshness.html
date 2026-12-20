@@ -1,0 +1,7 @@
+<section class="freshness" aria-label="Data freshness">
+  <ul class="list">
+    {% for source in freshness %}
+      <li>{{ source.label }}: {% if source.last_success_at %}last refreshed {{ source.last_success_at|date:"Y-m-d H:i" }} UTC{% else %}never refreshed{% endif %}{% if source.stale %} <strong class="stale">(stale: results may be out of date)</strong>{% endif %}</li>
+    {% endfor %}
+  </ul>
+</section>

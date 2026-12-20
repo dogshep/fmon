@@ -1,0 +1,108 @@
+{
+ "document": {
+  "category": "csaf_security_advisory",
+  "csaf_version": "2.0",
+  "lang": "en",
+  "title": "Invented Fortinet-shaped advisory FG-IR-99-119",
+  "publisher": {
+   "category": "vendor",
+   "name": "Example PSIRT",
+   "namespace": "https://example.invalid"
+  },
+  "notes": [
+   {
+    "category": "summary",
+    "title": "Summary",
+    "text": "Invented advisory FG-IR-99-119."
+   }
+  ],
+  "references": [
+   {
+    "category": "self",
+    "summary": "Advisory",
+    "url": "https://fortiguard.example.invalid/psirt/FG-IR-99-119"
+   }
+  ],
+  "tracking": {
+   "id": "FG-IR-99-119",
+   "status": "final",
+   "version": "0",
+   "initial_release_date": "2099-04-01T00:00:00",
+   "current_release_date": "2099-04-02T00:00:00",
+   "revision_history": [
+    {
+     "date": "2099-04-01T00:00:00",
+     "number": "0",
+     "summary": "Initial"
+    }
+   ]
+  }
+ },
+ "product_tree": {
+  "branches": [
+   {
+    "category": "vendor",
+    "name": "Fortinet",
+    "branches": [
+     {
+      "category": "product_name",
+      "name": "FortiOS",
+      "branches": [
+       {
+        "category": "product_version_range",
+        "name": ">=7.4.0|<=7.4.5",
+        "product": {
+         "name": "FortiOS >=7.4.0|<=7.4.5",
+         "product_id": "FortiOS >=7.4.0|<=7.4.5"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "7.4.6",
+        "product": {
+         "name": "FortiOS 7.4.6",
+         "product_id": "FortiOS-7.4.6"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "vulnerabilities": [
+  {
+   "cve": "CVE-2099-1118",
+   "product_status": {
+    "known_affected": [
+     "FortiOS >=7.4.0|<=7.4.5"
+    ],
+    "known_not_affected": [
+     "FortiOS-7.4.6"
+    ]
+   },
+   "remediations": [
+    {
+     "category": "vendor_fix",
+     "details": "FortiOS 7.4: Upgrade to 7.4.7 or above",
+     "product_ids": [
+      "FortiOS >=7.4.0|<=7.4.5"
+     ]
+    }
+   ],
+   "scores": [
+    {
+     "products": [
+      "FortiOS >=7.4.0|<=7.4.5"
+     ],
+     "cvss_v3": {
+      "version": "3.1",
+      "baseScore": 7.0,
+      "baseSeverity": "HIGH",
+      "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N"
+     }
+    }
+   ]
+  }
+ ]
+}

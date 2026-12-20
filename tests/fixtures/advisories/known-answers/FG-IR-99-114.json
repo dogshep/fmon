@@ -1,0 +1,128 @@
+{
+ "document": {
+  "category": "csaf_security_advisory",
+  "csaf_version": "2.0",
+  "lang": "en",
+  "title": "Invented Fortinet-shaped advisory FG-IR-99-114",
+  "publisher": {
+   "category": "vendor",
+   "name": "Example PSIRT",
+   "namespace": "https://example.invalid"
+  },
+  "notes": [
+   {
+    "category": "summary",
+    "title": "Summary",
+    "text": "Invented advisory FG-IR-99-114."
+   }
+  ],
+  "references": [
+   {
+    "category": "self",
+    "summary": "Advisory",
+    "url": "https://fortiguard.example.invalid/psirt/FG-IR-99-114"
+   }
+  ],
+  "tracking": {
+   "id": "FG-IR-99-114",
+   "status": "final",
+   "version": "0",
+   "initial_release_date": "2099-04-01T00:00:00",
+   "current_release_date": "2099-04-02T00:00:00",
+   "revision_history": [
+    {
+     "date": "2099-04-01T00:00:00",
+     "number": "0",
+     "summary": "Initial"
+    }
+   ]
+  }
+ },
+ "product_tree": {
+  "branches": [
+   {
+    "category": "vendor",
+    "name": "Fortinet",
+    "branches": [
+     {
+      "category": "product_name",
+      "name": "FortiOS",
+      "branches": [
+       {
+        "category": "product_version_range",
+        "name": ">=7.6.0|<=7.6.3",
+        "product": {
+         "name": "FortiOS >=7.6.0|<=7.6.3",
+         "product_id": "FortiOS >=7.6.0|<=7.6.3"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "7.6.4",
+        "product": {
+         "name": "FortiOS 7.6.4",
+         "product_id": "FortiOS-7.6.4"
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": ">=7.4.0|<=7.4.7",
+        "product": {
+         "name": "FortiOS >=7.4.0|<=7.4.7",
+         "product_id": "FortiOS >=7.4.0|<=7.4.7"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "7.4.8",
+        "product": {
+         "name": "FortiOS 7.4.8",
+         "product_id": "FortiOS-7.4.8"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "vulnerabilities": [
+  {
+   "cve": "CVE-2099-1113",
+   "product_status": {
+    "known_affected": [
+     "FortiOS >=7.6.0|<=7.6.3",
+     "FortiOS >=7.4.0|<=7.4.7"
+    ],
+    "known_not_affected": [
+     "FortiOS-7.6.4",
+     "FortiOS-7.4.8"
+    ]
+   },
+   "remediations": [
+    {
+     "category": "vendor_fix",
+     "details": "FortiOS 7.6: Upgrade to 7.6.4 or above\nFortiOS 7.4: Upgrade to 7.4.8 or above",
+     "product_ids": [
+      "FortiOS >=7.6.0|<=7.6.3",
+      "FortiOS >=7.4.0|<=7.4.7"
+     ]
+    }
+   ],
+   "scores": [
+    {
+     "products": [
+      "FortiOS >=7.6.0|<=7.6.3",
+      "FortiOS >=7.4.0|<=7.4.7"
+     ],
+     "cvss_v3": {
+      "version": "3.1",
+      "baseScore": 8.0,
+      "baseSeverity": "HIGH",
+      "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N"
+     }
+    }
+   ]
+  }
+ ]
+}

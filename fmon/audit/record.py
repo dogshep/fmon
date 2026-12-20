@@ -21,6 +21,12 @@ ACTIONS = frozenset(
     client.created client.renamed client.archived client.restored client.removed
     credential.created credential.replaced credential.deleted
     audit.exported key.rotated key.check_failed
+    feed.fetched feed.refreshed feed.imported feed.settings_changed feed.refresh_requested
+    advisory.created advisory.revised advisory.withdrawn advisory.rejected
+    device.created device.updated device.archived device.restored
+    device.import_previewed device.imported device.import_cancelled
+    match.marked match.mark_cleared
+    report.exported
     """.split()
 )
 OUTCOMES = frozenset({"success", "refused", "failed", "attempted"})

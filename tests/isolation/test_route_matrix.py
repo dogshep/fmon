@@ -14,9 +14,11 @@ from django.urls import URLResolver, get_resolver
 
 from fmon.clients.models import RoleAssignment
 from fmon.credentials import services as credentials
+from fmon.matching import recalc
 from fmon.scope import platform_scope
 from tests.accounts.helpers import enrol
 from tests.conftest import make_user
+from tests.matching import helpers as matching_helpers
 
 pytestmark = pytest.mark.django_db
 
@@ -53,7 +55,12 @@ ROUTES = {
     "credential_delete": ("credential", {"GET": WRITERS, "POST": WRITERS}),
     "audit": (None, {"GET": ADMINS | {"other"}}),
     "audit_export": (None, {"GET": ADMINS | {"other"}}),
+    "advisories": (None, {"GET": SIGNED_IN}),
+    # Every signed-in user sees the advisory; only its device section is scoped.
+    "advisory": ("advisory", {"GET": SIGNED_IN}),
 }
+# Targets that exist for every signed-in user.
+SHARED = {"advisory"}
 # Who may open account pages at all. Everyone else is refused before any lookup.
 USER_ADMINS = {"platform_admin", "client_admin", "other"}
 
@@ -92,6 +99,12 @@ class World:
                 )
                 for client in clients
             )
+            self.advisory = matching_helpers.stored_advisory()
+            self.a_device, self.b_device = (
+                matching_helpers.created_device(client, f"{client.name.split()[0].lower()}-fw-01")
+                for client in clients
+            )
+        recalc.process_queue(limit=None)
 
     def browser(self, role):
         user = self.users[role]
@@ -101,6 +114,8 @@ class World:
         return browser
 
     def target(self, kind, which):
+        if kind == "advisory" and which != "missing":
+            return self.advisory.pk
         if which == "missing":
             return (uuid.uuid4(), uuid.uuid4()) if kind == "credential" else uuid.uuid4()
         if kind == "client":
@@ -122,7 +137,9 @@ class World:
         if role == "platform_admin":
             return []
         a_side = [self.a.name, str(self.a.pk), str(self.a_credential.pk), self.a_member.email]
+        a_side += [self.a_device.name, self.a_device.serial]
         b_side = [self.b.name, str(self.b.pk), str(self.b_credential.pk)]
+        b_side += [self.b_device.name, self.b_device.serial]
         b_side += [self.b_member.email, self.users["other"].email]
         if role == "other":
             return a_side
@@ -166,6 +183,8 @@ def expected_status(kind, allowed, role, which, method):
         return 405
     if kind == "user" and role not in USER_ADMINS:
         return 403
+    if kind in SHARED:
+        return "ok" if role in allowed[method] else 403
     if not sees(role, which):
         return 404
     return "ok" if role_on(role, which) in allowed[method] else 403

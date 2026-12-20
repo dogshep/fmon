@@ -17,6 +17,11 @@ AUDIT_VIEW = "audit.view"
 CLIENT_CREATE = "client.create"
 CLIENT_ARCHIVE = "client.archive"
 CLIENT_REMOVE = "client.remove"
+DEVICE_VIEW = "device.view"
+MATCH_VIEW = "match.view"
+DEVICE_MANAGE = "device.manage"
+MATCH_MARK = "match.mark"
+FEEDS_MANAGE = "feeds.manage"
 
 PLATFORM_ADMIN = "platform_admin"
 
@@ -33,9 +38,16 @@ TABLE = {
     CLIENT_CREATE: {PLATFORM_ADMIN},
     CLIENT_ARCHIVE: {PLATFORM_ADMIN},
     CLIENT_REMOVE: {PLATFORM_ADMIN},
+    DEVICE_VIEW: _EVERYONE,
+    MATCH_VIEW: _EVERYONE,
+    DEVICE_MANAGE: {PLATFORM_ADMIN, CLIENT_ADMIN, ENGINEER},
+    MATCH_MARK: {PLATFORM_ADMIN, CLIENT_ADMIN, ENGINEER},
+    FEEDS_MANAGE: {PLATFORM_ADMIN},
 }
 # Refused on an archived client, which is read-only.
-WRITES = {CREDENTIAL_MANAGE, CLIENT_RENAME, ROLES_MANAGE}
+WRITES = {CREDENTIAL_MANAGE, CLIENT_RENAME, ROLES_MANAGE, DEVICE_MANAGE, MATCH_MARK}
+# Platform-wide: not about one client.
+PLATFORM_ACTIONS = {CLIENT_CREATE, FEEDS_MANAGE}
 
 
 class NotFound(Http404):
@@ -76,7 +88,7 @@ def _role(user, client):
 def _decide(user, action, client):
     """None if allowed, otherwise the error to raise. Changes nothing."""
     signed_in = user is not None and user.is_authenticated and user.is_active
-    if action == CLIENT_CREATE:
+    if action in PLATFORM_ACTIONS:
         return None if signed_in and user.is_platform_admin else Refused
     if client is None:
         return Refused

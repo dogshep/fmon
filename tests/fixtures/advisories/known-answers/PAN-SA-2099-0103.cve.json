@@ -1,0 +1,17 @@
+{
+ "dataType": "CVE_RECORD",
+ "dataVersion": "5.1",
+ "cveMetadata": {
+  "cveId": "CVE-2099-1202"
+ },
+ "containers": {
+  "cna": {
+   "configurations": [
+    {
+     "lang": "en",
+     "value": "Only firewalls with the example portal turned on are affected."
+    }
+   ]
+  }
+ }
+}
