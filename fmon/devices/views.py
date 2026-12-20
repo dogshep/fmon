@@ -10,13 +10,14 @@ from fmon.access import SIGNED_IN, access
 from fmon.accounts.models import User
 from fmon.clients import permissions as p
 from fmon.clients import services as client_services
-from fmon.matching import results
+from fmon.matching import export, results
+from fmon.matching.fixall import fix_all
 from fmon.matching.models import AFFECTED, CONDITIONAL, OLDER_BRANCH, UNKNOWN, Match
-from fmon.vendors.base import find_model
+from fmon.vendors.base import find_model, from_json
 
 from . import importing, services
 from .importing import ImportRefused
-from .models import IMPORT, PERSON, TRACKED
+from .models import IMPORT, PARSED, PERSON, TRACKED
 from .services import DeviceError
 
 LABELS = {
@@ -28,6 +29,8 @@ LABELS = {
     "version": "Version",
 }
 NOT_LISTED = "__typed__"
+# Results the fix-all version must clear (unknown ones are not known to affect the device).
+FIX_ALL_RESULTS = (AFFECTED, CONDITIONAL, OLDER_BRANCH)
 
 
 def _choices():
@@ -173,24 +176,60 @@ def device_detail(request, device_id):
         }
         for key in TRACKED
     ]
-    matches = []
-    for row in (
-        Match.objects.filter(device=device)
-        .select_related("advisory", "advisory_revision")
-        .order_by("advisory__source_id")
-    ):
-        matches.append({"advisory": row.advisory, "shown": results.shown(device, row.advisory)})
-    matches.sort(key=lambda m: (results.ORDER.index(m["shown"].result), m["advisory"].source_id))
+    matches = _matches(device)
     context = {
         "device": device,
         "client": device.client,
         "values": values,
         "vendor_label": vendors.get(device.vendor).label,
         "matches": matches,
+        "fix": _fix_all(device, matches),
         "changes": changes,
         "can_manage": p.allows(request.user, p.DEVICE_MANAGE, device.client),
     }
     return render(request, "devices/detail.html", context)
+
+
+def _matches(device):
+    """Every stored match of the device with what it shows, worst first."""
+    found = [
+        {"advisory": row.advisory, "shown": results.shown(device, row.advisory)}
+        for row in Match.objects.filter(device=device).select_related(
+            "advisory", "advisory__current_revision"
+        )
+    ]
+    found.sort(key=lambda m: (results.ORDER.index(m["shown"].result), m["advisory"].source_id))
+    return found
+
+
+def _fix_all(device, matches):
+    """The lowest version on the device's branch that fixes every advisory affecting it.
+
+    None when nothing affects it; ``version`` empty when no single version does.
+    """
+    affecting = [m for m in matches if m["shown"].result in FIX_ALL_RESULTS]
+    if not affecting or device.version_state != PARSED:
+        return None
+    vendor = vendors.get(device.vendor)
+    standards = [from_json(m["advisory"].current_revision.normalized) for m in affecting]
+    version = fix_all(device, standards, vendor)
+    branch = vendor.branch(vendor.parse_version(device.product, device.version))
+    return {"version": version or "", "branch": branch, "count": len(affecting)}
+
+
+@access(p.DEVICE_VIEW)
+@require_http_methods(["GET"])
+def device_export(request, device_id):
+    device = services.get(request.user, device_id)
+    return export.respond(
+        request.user,
+        "device",
+        {"device": str(device.pk)},
+        export.DEVICE_COLUMNS,
+        export.device_rows(device, _matches(device)),
+        [device.client],
+        "device",
+    )
 
 
 @access(p.DEVICE_MANAGE)

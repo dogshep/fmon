@@ -50,6 +50,7 @@
   {% if standard.notes %}<h2>Notes from the vendor</h2><p class="notes">{{ standard.notes|linebreaksbr }}</p>{% endif %}
 
   <h2>Your devices</h2>
+  {% if groups %}<p><a href="{% url 'advisory_export' advisory.pk %}">Export as CSV</a></p>{% endif %}
   {% if groups %}
     <ul class="counts" aria-label="Devices by result">
       {% for key, label, count in count_rows %}<li class="result-{{ key }}">{{ label }}: {{ count }}</li>{% endfor %}

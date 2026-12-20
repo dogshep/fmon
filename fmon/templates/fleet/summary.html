@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Fleet{% endblock %}
+{% block content %}
+  <h1>Fleet</h1>
+  {% include "feeds/_freshness.html" %}
+  <form method="get" action="{% url 'fleet' %}" class="filters">
+    <label for="f-client">Client</label>
+    <select id="f-client" name="client">
+      <option value="">Any</option>
+      {% for client in clients %}<option value="{{ client.pk }}"{% if given.client == client.pk|stringformat:"s" %} selected{% endif %}>{{ client.name }}</option>{% endfor %}
+    </select>
+    <label for="f-vendor">Vendor</label>
+    <select id="f-vendor" name="vendor">
+      <option value="">Any</option>
+      {% for vendor in vendors %}<option value="{{ vendor.key }}"{% if given.vendor == vendor.key %} selected{% endif %}>{{ vendor.label }}</option>{% endfor %}
+    </select>
+    <label for="f-product">Product</label>
+    <select id="f-product" name="product">
+      <option value="">Any</option>
+      {% for product in products %}<option{% if given.product == product %} selected{% endif %}>{{ product }}</option>{% endfor %}
+    </select>
+    <label for="f-severity">Severity</label>
+    <select id="f-severity" name="severity">
+      <option value="">Any</option>
+      {% for severity in severities %}<option value="{{ severity }}"{% if given.severity == severity %} selected{% endif %}>{% if severity == "unscored" %}No score{% else %}{{ severity }}{% endif %}</option>{% endfor %}
+    </select>
+    <label for="f-result">Result</label>
+    <select id="f-result" name="result">
+      <option value="">Any</option>
+      {% for key, label in results %}<option value="{{ key }}"{% if given.result == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <label><input type="checkbox" name="kev" value="1" class="check"{% if given.kev == "1" %} checked{% endif %}> Known exploited only</label>
+    <label><input type="checkbox" name="marked" value="1" class="check"{% if given.marked == "1" %} checked{% endif %}> Marked as handled instead of open</label>
+    <button type="submit">Filter</button>
+  </form>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+  <h2>{% if given.marked == "1" %}Marked matches{% else %}Open matches{% endif %}</h2>
+  <table aria-label="Matches by result">
+    <thead><tr>{% for key, label, count in result_rows %}<th scope="col">{{ label }}</th>{% endfor %}</tr></thead>
+    <tbody><tr>{% for key, label, count in result_rows %}<td><span class="result result-{{ key }}">{{ count }}</span></td>{% endfor %}</tr></tbody>
+  </table>
+  <table aria-label="Matches by severity">
+    <thead><tr>{% for severity, count in severity_rows %}<th scope="col">{% if severity == "unscored" %}No score{% else %}{{ severity }}{% endif %}</th>{% endfor %}</tr></thead>
+    <tbody><tr>{% for severity, count in severity_rows %}<td>{{ count }}</td>{% endfor %}</tr></tbody>
+  </table>
+
+  <h2>Devices, worst first</h2>
+  <p class="hint">Known exploited first, then the highest score, then affected before older branch before unknown, then the number of matches.
+    <a href="{% url 'fleet_export' %}{% if query %}?{{ query }}{% endif %}">Export as CSV</a></p>
+  {% if page.object_list %}
+    <table class="wide" aria-label="Devices">
+      <thead><tr><th scope="col">Device</th><th scope="col">Client</th><th scope="col">Product and version</th><th scope="col">Highest score</th><th scope="col">Affected</th><th scope="col">If a feature is in use</th><th scope="col">Older branch</th><th scope="col">Unknown</th></tr></thead>
+      <tbody>
+        {% for row in page.object_list %}
+          <tr>
+            <td><a href="{% url 'device' row.device_id %}">{{ row.device__name }}</a>{% if row.any_kev %} <span class="badge kev">Known exploited</span>{% endif %}</td>
+            <td>{{ row.client__name }}</td>
+            <td>{{ row.device__product }} {{ row.device__version|default:"(no version)" }}{% if row.device__model %}<br><span class="hint">{{ row.device__model }}</span>{% endif %}</td>
+            <td>{{ row.top_score|default_if_none:"No score" }}</td>
+            <td>{{ row.affected }}</td>
+            <td>{{ row.conditional }}</td>
+            <td>{{ row.older_branch }}</td>
+            <td>{{ row.unknown }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="hint">Page {{ page.number }} of {{ page.paginator.num_pages }}, {{ page.paginator.count }} devices.
+      {% if page.has_previous %}<a href="?{{ query }}{% if query %}&amp;{% endif %}page={{ page.previous_page_number }}">Previous page</a>{% endif %}
+      {% if page.has_next %}<a href="?{{ query }}{% if query %}&amp;{% endif %}page={{ page.next_page_number }}">Next page</a>{% endif %}
+    </p>
+  {% else %}
+    <p>No devices have {% if given.marked == "1" %}marked{% else %}open{% endif %} matches{% if given %} with these filters{% endif %}.</p>
+  {% endif %}
+{% endblock %}

@@ -104,9 +104,21 @@ User story 5 (T055 to T062) is built: device pages and spreadsheet import.
   version ranges, so FMON now takes NVD's when the vendor file has none (research section 5);
   device value times lacked a space.
 
+## User story 3 (T063-T070)
+- `/fleet` (`fmon/matching/fleet.py`): open matches of the user's clients, counts by result and
+  severity, devices worst first. Matches are read once and sorted in Python: correlated
+  subqueries per match were 8 s for a Platform Administrator at 50,000 matches; this is under
+  1 s (`tests/matching/test_performance.py`, marked slow).
+- A match's score and severity are the vendor's, else the highest NVD values of its CVEs.
+  `marked=1` shows matches with a mark in force (not cleared, review date not passed).
+- The device page shows the lowest version on its branch that fixes every affected,
+  conditional or older-branch advisory (unknown ones do not count), or "no single version".
+- Exports (`fmon/matching/export.py`) build their rows in the request, in the user's scope, and
+  record `report.exported` once per client in the file, or once platform-wide when empty.
+
 ## Next
-Finish the live test plan's checks on the NVD ranges, then US3 and US4, as in
-`specs/002-cve-matching/tasks.md`.
+US4 (marks), as in `specs/002-cve-matching/tasks.md`. Confirm on Hestia that older Fortinet
+advisories get NVD ranges after a full refresh.
 
 - Every view needs `@access(...)` from `fmon.access`, or it is refused.
 - Every new route goes in `ROUTES` in `tests/isolation/test_route_matrix.py`.

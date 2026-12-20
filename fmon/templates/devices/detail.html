@@ -28,6 +28,11 @@
   {% if device.version_state == "unknown" %}<p role="status">The version could not be read ({{ device.version_reason }}), so every advisory about this product is unknown for this device.</p>{% endif %}
 
   <h2>Advisories</h2>
+  {% if fix %}
+    {% if fix.version %}<p role="status"><strong>Upgrade to {{ fix.version }}</strong> to fix all {{ fix.count }} advisor{{ fix.count|pluralize:"y,ies" }} that affect{{ fix.count|pluralize:"s," }} this device on its {{ fix.branch }} branch.</p>
+    {% else %}<p role="status">No single version on the {{ fix.branch }} branch fixes all {{ fix.count }} advisor{{ fix.count|pluralize:"y,ies" }} that affect{{ fix.count|pluralize:"s," }} this device.</p>{% endif %}
+  {% endif %}
+  {% if matches %}<p><a href="{% url 'device_export' device.pk %}">Export as CSV</a></p>{% endif %}
   {% if matches %}
     <table class="wide" aria-label="Advisories for this device">
       <thead><tr><th scope="col">Advisory</th><th scope="col">Result</th><th scope="col">Fixed in</th><th scope="col">Based on</th></tr></thead>

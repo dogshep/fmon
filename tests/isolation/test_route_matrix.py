@@ -59,6 +59,9 @@ ROUTES = {
     "advisories": (None, {"GET": SIGNED_IN}),
     # Every signed-in user sees the advisory; only its device section is scoped.
     "advisory": ("advisory", {"GET": SIGNED_IN}),
+    "advisory_export": ("advisory", {"GET": SIGNED_IN}),
+    "fleet": (None, {"GET": SIGNED_IN}),
+    "fleet_export": (None, {"GET": SIGNED_IN}),
     "devices": ("client", {"GET": ON_A}),
     "device_new": ("client", {"GET": WRITERS, "POST": WRITERS}),
     "device_import": ("client", {"GET": WRITERS, "POST": WRITERS}),
@@ -66,6 +69,7 @@ ROUTES = {
     "device_template": (None, {"GET": SIGNED_IN}),
     "device_template_xlsx": (None, {"GET": SIGNED_IN}),
     "device": ("device", {"GET": ON_A}),
+    "device_export": ("device", {"GET": ON_A}),
     "device_edit": ("device", {"GET": WRITERS, "POST": WRITERS}),
     "device_archive": ("device", {"GET": WRITERS, "POST": WRITERS}),
     "device_restore": ("device", {"POST": WRITERS}),
