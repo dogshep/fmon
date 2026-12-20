@@ -77,6 +77,14 @@ def test_rename_to_a_taken_name_is_refused(admin, clients):
     assert entries("client.renamed") == []
 
 
+def test_refused_rename_keeps_the_real_name_on_the_page_and_in_the_log(admin, clients):
+    a, _ = clients
+    response = admin.post(f"/clients/{a.pk}/rename", {"name": "birch logistics"})
+    assert b"<h1>Rename Alder Dental</h1>" in response.content
+    [request] = [e for e in entries("request") if e.target_label.endswith("/rename")]
+    assert request.client_label == "Alder Dental"
+
+
 def test_archive_hides_and_makes_read_only(users, clients, admin, browser_for):
     a, _ = clients
     assert admin.post(f"/clients/{a.pk}/archive").status_code == 302

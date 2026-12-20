@@ -37,12 +37,18 @@ def _clean_name(name):
 
 
 def _save_name(client, name, fields):
-    """Save, turning the unique-name constraint into a message."""
+    """Save, turning the unique-name constraint into a message.
+
+    On failure the name in memory goes back, so the page and the request's audit entry
+    keep showing the client's real name, not the one that was refused.
+    """
+    old = client.name
     try:
         with transaction.atomic():
             client.name = name
             client.save(**fields)
     except IntegrityError:
+        client.name = old
         raise ClientError("Another client already has that name.") from None
 
 
