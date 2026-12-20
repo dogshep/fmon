@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Import advisory data{% endblock %}
+{% block content %}
+  <h1>Import advisory data</h1>
+  <p>For installs without internet access. Upload one CSAF advisory (JSON), a ZIP of CSAF files (up to 5,000 files and 200 MB unpacked), the CISA known exploited catalogue (JSON) or an NVD API response (JSON). The kind is recognised from the content.</p>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  {% if outcome %}
+    <p role="status">Imported {{ name }} ({{ outcome.kind }}): {% for key, value in outcome.counts.items %}{{ key }} {{ value }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>
+    {% if outcome.rejected %}<ul class="list">{% for line in outcome.rejected %}<li>Rejected {{ line }}</li>{% endfor %}</ul>{% endif %}
+  {% endif %}
+  <form method="post" action="{% url 'feeds_import' %}" enctype="multipart/form-data">
+    {% csrf_token %}
+    <label for="file">File</label>
+    <input id="file" name="file" type="file" accept=".json,.zip,application/json,application/zip" required>
+    <button type="submit">Import</button>
+  </form>
+  <p><a href="{% url 'feeds' %}">Back to feeds</a></p>
+{% endblock %}

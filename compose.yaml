@@ -73,6 +73,24 @@ services:
       start_interval: 2s
     restart: unless-stopped
 
+  # The only service with outside network access: it fetches advisories (research section 7).
+  worker:
+    <<: *app
+    command: ["fmon", "worker"]
+    networks: [egress]
+    environment:
+      <<: *app-env
+      HTTPS_PROXY: ${HTTPS_PROXY:-}
+      NO_PROXY: ${NO_PROXY:-}
+    volumes:
+      - dbsocket:/var/run/postgresql
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
   caddy:
     image: caddy:2
     ports: ["80:80", "443:443"]
@@ -87,6 +105,9 @@ services:
       app:
         condition: service_healthy
     restart: unless-stopped
+
+networks:
+  egress: {}
 
 secrets:
   fmon_key:

@@ -1,0 +1,59 @@
+{
+ "resultsPerPage": 1,
+ "startIndex": 0,
+ "totalResults": 1,
+ "format": "NVD_CVE",
+ "version": "2.0",
+ "timestamp": "2099-12-10T09:00:00.000",
+ "vulnerabilities": [
+  {
+   "cve": {
+    "id": "CVE-2099-0001",
+    "sourceIdentifier": "psirt@example.invalid",
+    "published": "2099-12-09T08:00:00.000",
+    "lastModified": "2099-12-10T08:00:00.000",
+    "vulnStatus": "Analyzed",
+    "descriptions": [
+     {
+      "lang": "es",
+      "value": "Descripci\u00f3n inventada."
+     },
+     {
+      "lang": "en",
+      "value": "An invented heap overflow in an example firewall."
+     }
+    ],
+    "metrics": {
+     "cvssMetricV31": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+        "baseScore": 9.8,
+        "baseSeverity": "CRITICAL"
+       }
+      },
+      {
+       "source": "psirt@example.invalid",
+       "type": "Secondary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+        "baseScore": 9.1,
+        "baseSeverity": "HIGH"
+       }
+      }
+     ]
+    },
+    "references": [
+     {
+      "url": "https://fortiguard.fortinet.com/psirt/FG-IR-99-001",
+      "source": "psirt@example.invalid"
+     }
+    ]
+   }
+  }
+ ]
+}

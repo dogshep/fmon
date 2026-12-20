@@ -15,6 +15,7 @@
       <a href="{% url 'advisories' %}">Advisories</a>
       {% if nav_users %}<a href="{% url 'users' %}">Users</a>
       <a href="{% url 'audit' %}">Audit</a>{% endif %}
+      {% if user.is_platform_admin %}<a href="{% url 'feeds' %}">Feeds</a>{% endif %}
       <a href="{% url 'account' %}">Account</a>
       {% include "accounts/sign_out.html" %}
     {% endif %}{% endblock %}</nav>

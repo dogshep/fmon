@@ -1,0 +1,273 @@
+{
+ "document": {
+  "category": "csaf_vex",
+  "csaf_version": "2.1",
+  "title": "Invented VEX document: CVE-2099-0111",
+  "notes": [
+   {
+    "category": "summary",
+    "title": "PAN-OS: Invented file read flaw",
+    "text": "Invented VEX document for tests."
+   }
+  ],
+  "publisher": {
+   "category": "vendor",
+   "name": "Palo Alto Networks",
+   "namespace": "https://security.paloaltonetworks.com"
+  },
+  "tracking": {
+   "id": "CVE-2099-0111",
+   "status": "final",
+   "version": "1",
+   "initial_release_date": "2099-02-12T17:00:00.000Z",
+   "current_release_date": "2099-12-08T18:44:14.877Z",
+   "revision_history": [
+    {
+     "number": "1",
+     "date": "2099-02-12T09:00:00.000Z",
+     "summary": "Initial Publication."
+    },
+    {
+     "number": "2",
+     "date": "2099-03-06T15:00:00.000Z",
+     "summary": "Updated to explicitly state that end-of-life (EoL) versions are presumed to be affected"
+    }
+   ]
+  }
+ },
+ "product_tree": {
+  "branches": [
+   {
+    "name": "Palo Alto Networks",
+    "category": "vendor",
+    "branches": [
+     {
+      "name": "Cloud NGFW",
+      "category": "product_name",
+      "branches": [
+       {
+        "category": "product_version",
+        "name": "Cloud NGFW All",
+        "product": {
+         "name": "Palo Alto Networks Cloud NGFW",
+         "product_id": "C1"
+        }
+       }
+      ]
+     },
+     {
+      "name": "PAN-OS",
+      "category": "product_name",
+      "branches": [
+       {
+        "category": "product_version",
+        "name": "PAN-OS 10.0 All",
+        "product": {
+         "name": "Palo Alto Networks PAN-OS",
+         "product_id": "P0"
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "vers:generic/PAN-OS<10.1.14-h9",
+        "product": {
+         "name": "Palo Alto Networks PAN-OS",
+         "product_id": "P1"
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "vers:generic/PAN-OS>=10.1.14-h9",
+        "product": {
+         "name": "Palo Alto Networks PAN-OS",
+         "product_id": "P1"
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "vers:generic/PAN-OS<10.2.7-h24",
+        "product": {
+         "name": "Palo Alto Networks PAN-OS",
+         "product_id": "P2"
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "vers:generic/PAN-OS>=10.2.7-h24",
+        "product": {
+         "name": "Palo Alto Networks PAN-OS",
+         "product_id": "P2"
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "vers:generic/PAN-OS>=10.2.8-h21",
+        "product": {
+         "name": "Palo Alto Networks PAN-OS",
+         "product_id": "P3"
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "vers:generic/PAN-OS>=10.2.9-h21",
+        "product": {
+         "name": "Palo Alto Networks PAN-OS",
+         "product_id": "P4"
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "vers:generic/PAN-OS>=10.2.12-h6",
+        "product": {
+         "name": "Palo Alto Networks PAN-OS",
+         "product_id": "P5"
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "vers:generic/PAN-OS>=10.2.13-h3",
+        "product": {
+         "name": "Palo Alto Networks PAN-OS",
+         "product_id": "P6"
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "vers:generic/PAN-OS>=10.2.10-h14",
+        "product": {
+         "name": "Palo Alto Networks PAN-OS",
+         "product_id": "P7"
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "vers:generic/PAN-OS>=10.2.11-h12",
+        "product": {
+         "name": "Palo Alto Networks PAN-OS",
+         "product_id": "P8"
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "vers:generic/PAN-OS<11.1.6-h1",
+        "product": {
+         "name": "Palo Alto Networks PAN-OS",
+         "product_id": "P9"
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "vers:generic/PAN-OS>=11.1.6-h1",
+        "product": {
+         "name": "Palo Alto Networks PAN-OS",
+         "product_id": "P9"
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "vers:generic/PAN-OS>=11.1.2-h18",
+        "product": {
+         "name": "Palo Alto Networks PAN-OS",
+         "product_id": "P10"
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "vers:generic/PAN-OS>=11.1.4-h13",
+        "product": {
+         "name": "Palo Alto Networks PAN-OS",
+         "product_id": "P11"
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "vers:generic/PAN-OS<11.2.4-h4",
+        "product": {
+         "name": "Palo Alto Networks PAN-OS",
+         "product_id": "P12"
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "vers:generic/PAN-OS>=11.2.4-h4",
+        "product": {
+         "name": "Palo Alto Networks PAN-OS",
+         "product_id": "P12"
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "vers:generic/PAN-OS>=11.2.5",
+        "product": {
+         "name": "Palo Alto Networks PAN-OS",
+         "product_id": "P13"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "vulnerabilities": [
+  {
+   "cve": "CVE-2099-0111",
+   "product_status": {
+    "fixed": [
+     "P1",
+     "P2",
+     "P3",
+     "P4",
+     "P5",
+     "P6",
+     "P7",
+     "P8",
+     "P9",
+     "P10",
+     "P11",
+     "P12",
+     "P13"
+    ],
+    "known_affected": [
+     "P1",
+     "P2",
+     "P9",
+     "P12"
+    ],
+    "known_not_affected": [
+     "C1",
+     "P0"
+    ]
+   },
+   "notes": [
+    {
+     "category": "description",
+     "text": "An invented flaw."
+    }
+   ],
+   "references": [
+    {
+     "category": "self",
+     "summary": "Invented",
+     "url": "https://security.paloaltonetworks.com/CVE-2099-0111"
+    }
+   ],
+   "scores": [
+    {
+     "cvss_v4": {
+      "version": "4.0",
+      "baseScore": 7.1,
+      "baseSeverity": "HIGH",
+      "vectorString": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N"
+     },
+     "products": [
+      "P1",
+      "P2",
+      "P9",
+      "P12"
+     ]
+    }
+   ]
+  }
+ ]
+}

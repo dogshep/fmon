@@ -4,6 +4,8 @@ import json
 from datetime import UTC, datetime
 from pathlib import Path
 
+import pytest
+
 from fmon.vendors import get
 from fmon.vendors.base import AFFECTED, NOT_AFFECTED, Interval, Rejected, StandardAdvisory
 
@@ -78,3 +80,61 @@ def test_broken_files_are_rejected():
     assert isinstance(paloalto.parse_advisory((FILES / "not-json.json").read_bytes()), Rejected)
     for document in (b"", None, [], {"csaf": "x"}, {"document": []}):
         assert isinstance(paloalto.parse_advisory(document), Rejected)
+
+
+def test_published_shape_with_standalone_hotfix_fixes():
+    """The shape Palo Alto publishes: one product name, one affected range per branch and the
+    other lines' hotfix fixes listed only as fixed. Each fix ends an affected stretch of its
+    own maintenance line."""
+    standard = parse("sparse-fixes.json")
+    assert isinstance(standard, StandardAdvisory) and standard.problems == ()
+    pan = status_of(standard, "PAN-OS")
+    assert set(pan.intervals) == {
+        Interval("10.0.0", True, "10.1.0", False, NOT_AFFECTED),
+        Interval("10.1.0", True, "10.1.14-h9", False, AFFECTED),
+        Interval("10.2.0", True, "10.2.7-h24", False, AFFECTED),
+        Interval("10.2.8", True, "10.2.8-h21", False, AFFECTED),
+        Interval("10.2.9", True, "10.2.9-h21", False, AFFECTED),
+        Interval("10.2.10", True, "10.2.10-h14", False, AFFECTED),
+        Interval("10.2.11", True, "10.2.11-h12", False, AFFECTED),
+        Interval("10.2.12", True, "10.2.12-h6", False, AFFECTED),
+        Interval("10.2.13", True, "10.2.13-h3", False, AFFECTED),
+        Interval("11.1.0", True, "11.1.2-h18", False, AFFECTED),
+        Interval("11.1.3", True, "11.1.4-h13", False, AFFECTED),
+        Interval("11.1.5", True, "11.1.6-h1", False, AFFECTED),
+        Interval("11.2.0", True, "11.2.4-h4", False, AFFECTED),
+    }
+    assert pan.eol_presumed  # stated in the revision history
+    assert status_of(standard, "Cloud NGFW").intervals == (
+        Interval("", True, "", True, NOT_AFFECTED),
+    )
+
+
+def status_of(standard, product):
+    return next(s for s in standard.products if s.product == product)
+
+
+@pytest.mark.parametrize(
+    ("version", "expected"),
+    [
+        ("10.2.7", "affected"),
+        ("10.2.7-h24", None),
+        ("10.2.10", "affected"),  # a later line is not fixed by an earlier line's hotfix
+        ("10.2.10-h14", None),
+        ("10.2.14", None),
+        ("11.1.2-h20", None),
+        ("11.1.4", "affected"),
+        ("11.1.4-h13", None),
+        ("11.2.4-h4", None),
+        ("11.2.5", None),
+    ],
+)
+def test_published_shape_results(version, expected):
+    from fmon.matching.rules import decide
+
+    class Device:
+        product, model = "PAN-OS", "PA-440"
+
+    Device.version = version
+    found = decide(Device(), parse("sparse-fixes.json"), paloalto)
+    assert (found.result if found else None) == expected

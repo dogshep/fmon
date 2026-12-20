@@ -62,12 +62,33 @@ vendor CSAF files are matched against devices and shown per client on `/advisori
   `known-answers.json` came from a separate small oracle written from the data model's rules.
 - `fmon/devices/services.create` has no permission check yet; user story 5 adds the pages
   and checks. Advisories can only be loaded by code until user story 2 (`fmon feeds import`).
-- Not done yet: the worker, fetching, the import command and page (US2); rotate-key does not
-  yet re-encrypt the NVD key, which US2 adds with the key setting.
+
+User story 2 (T035 to T054) is built: advisories are fetched and kept current.
+- `fmon/feeds/http.py` is the only outside client: HTTPS, a host allow-list per source,
+  redirects checked, size limits, one `feed.fetched` audit entry per call.
+- Vendor feed code: `fmon/vendors/<vendor>/feed.py` (`discover`, `fetch`, `backfill_ref`,
+  `stored_ref`, `advisory_ids`, `claims`); `backfill_cpes` maps each NVD CPE to a product.
+- `fmon/feeds/refresh.py`: a run fetches everything first and stores everything in one
+  transaction afterwards, so a failed source or a stop changes nothing for it. The backfill
+  pages NVD by CPE, then fetches a few advisories per step; a Fortinet advisory whose page has
+  no CSAF link is stored with no ranges (every device of its product unknown). An advisory
+  whose page cannot be read is tried 3 times, then listed in the cursor's `gave_up`.
+- `fmon/feeds/worker.py` (`fmon worker`): queue every 30 s, refresh when due, weekly sweep,
+  backfill in between. `/feeds/refresh` only sets `next_refresh_at` (the app has no network).
+- The NVD key lives in `FeedSettings.ciphertext/nonce/key_id`; `rotate-key` moves it too.
+  Audit details cannot use names containing "key" (they are masked), hence `nvd_api` and
+  `feed_settings`.
+- Commands: `fmon feeds refresh|import|status`, `fmon match recalc [--all]`.
+- Compose: the `worker` service is the only one on a network (`egress`);
+  `tests/security/test_compose_network.py` checks this. `pyyaml` is a new dev dependency.
+- The live Palo Alto files differ from the US1 fixtures (research section 2, "Checked again");
+  `fmon/vendors/paloalto/csaf.py` now reads both, with `sparse-fixes.json` as the test.
+- Not tried against the live sites from a running install yet: Shep wants a live test once
+  the device list pages (US5) are built too.
 
 ## Next
-User story 2 (T035 to T054): the audited HTTP client, sources, refresh runs, import, `/feeds`
-and the worker service. Then US5, US3 and US4 as in `specs/002-cve-matching/tasks.md`.
+User story 5 (the device list pages and spreadsheet import), then US3 and US4, as in
+`specs/002-cve-matching/tasks.md`. Then a live test with the worker running.
 
 - Every view needs `@access(...)` from `fmon.access`, or it is refused.
 - Every new route goes in `ROUTES` in `tests/isolation/test_route_matrix.py`.

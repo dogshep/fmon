@@ -71,7 +71,28 @@ def test_rotate_then_the_old_key_can_go(data, key_file):
     assert read(user, credential) == (seed, SECRET)
     [entry] = entries("key.rotated")
     assert (entry.actor_type, entry.outcome) == ("console", "success")
-    assert entry.details == {"to": new.split(":")[0], "credentials": 1, "second_factors": 1}
+    assert entry.details == {
+        "to": new.split(":")[0],
+        "credentials": 1,
+        "second_factors": 1,
+        "feed_settings": 0,
+    }
+
+
+def test_rotate_moves_the_nvd_key(data, key_file, users):
+    from fmon.advisories.models import FeedSettings
+    from fmon.feeds import settings as feed_settings
+
+    with platform_scope():
+        feed_settings.change(users["platform_admin"], nvd_key="invented-nvd-key-for-rotation")
+    new, _ = add_new_first_key(key_file)
+    run("rotate_key")
+    key_file.write_text(new + "\n", encoding="ascii")
+    with platform_scope():
+        assert FeedSettings.objects.get(id=1).key_id == new.split(":")[0]
+        assert feed_settings.nvd_key() == "invented-nvd-key-for-rotation"
+    [entry] = entries("key.rotated")
+    assert entry.details["feed_settings"] == 1
 
 
 def test_a_failure_part_way_leaves_all_data_readable(data, key_file):

@@ -25,7 +25,7 @@ ACTIONS = frozenset(
     advisory.created advisory.revised advisory.withdrawn advisory.rejected
     device.created device.updated device.archived device.restored
     device.import_previewed device.imported device.import_cancelled
-    match.marked match.mark_cleared
+    match.marked match.mark_cleared match.recalc_requested
     report.exported
     """.split()
 )

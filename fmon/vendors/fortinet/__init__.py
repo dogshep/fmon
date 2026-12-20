@@ -2,7 +2,7 @@
 
 from fmon.vendors.base import NOT_AFFECTED, find_in
 
-from . import csaf, versions
+from . import csaf, feed, versions
 from .models import MODELS
 
 PLATFORMS = {
@@ -17,11 +17,11 @@ class Fortinet:
     products = PLATFORMS
     models = MODELS
     unlisted_newer = NOT_AFFECTED
-    hosts = frozenset({"filestore.fortinet.com", "www.fortiguard.com", "fortiguard.fortinet.com"})
-    backfill_cpes = (
-        "cpe:2.3:o:fortinet:fortios",
-        "cpe:2.3:a:fortinet:fortimanager",
-    )
+    hosts = feed.HOSTS
+    backfill_cpes = {
+        "cpe:2.3:o:fortinet:fortios": "FortiOS",
+        "cpe:2.3:a:fortinet:fortimanager": "FortiManager",
+    }
 
     def parse_version(self, product, text):
         return versions.parse(text)
@@ -43,11 +43,23 @@ class Fortinet:
     def parse_advisory(self, document):
         return csaf.parse(document)
 
-    def discover(self, http, since):
-        raise NotImplementedError("built with user story 2")
+    def discover(self, http, since=None):
+        return feed.discover(http, since)
 
-    def fetch(self, http, ref):
-        raise NotImplementedError("built with user story 2")
+    def fetch(self, http, ref, etag="", modified=""):
+        return feed.fetch(http, ref, etag, modified)
+
+    def backfill_ref(self, http, source_id):
+        return feed.backfill_ref(http, source_id)
+
+    def stored_ref(self, source_id, url):
+        return feed.stored_ref(source_id, url)
+
+    def advisory_ids(self, url):
+        return feed.advisory_ids(url)
+
+    def claims(self, document):
+        return feed.claims(document)
 
 
 VENDOR = Fortinet()
