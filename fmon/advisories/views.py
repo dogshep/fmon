@@ -9,11 +9,11 @@ from django.views.decorators.http import require_http_methods
 from fmon import vendors
 from fmon.access import SIGNED_IN, access
 from fmon.feeds import freshness
-from fmon.matching import results
+from fmon.matching import export, results
 from fmon.vendors.base import from_json
 
 from . import listing
-from .models import Advisory
+from .models import Advisory, Cve
 
 
 @access(SIGNED_IN)
@@ -34,14 +34,37 @@ def advisory_list(request):
     return render(request, "advisories/list.html", context)
 
 
-@access(SIGNED_IN)
-@require_http_methods(["GET"])
-def advisory_detail(request, advisory_id):
+def _advisory(advisory_id):
     advisory = Advisory.objects.select_related("current_revision").filter(pk=advisory_id).first()
     if advisory is None or advisory.current_revision is None:
         raise Http404
+    return advisory
+
+
+@access(SIGNED_IN)
+@require_http_methods(["GET"])
+def advisory_export(request, advisory_id):
+    advisory = _advisory(advisory_id)
+    groups, _ = listing.device_groups(advisory)
+    return export.respond(
+        request.user,
+        "advisory",
+        {"advisory": advisory.source_id},
+        export.ADVISORY_COLUMNS,
+        export.advisory_rows(groups),
+        [group.client for group in groups],
+        "advisory",
+    )
+
+
+@access(SIGNED_IN)
+@require_http_methods(["GET"])
+def advisory_detail(request, advisory_id):
+    advisory = _advisory(advisory_id)
     standard = from_json(advisory.current_revision.normalized)
-    cves = [link.cve for link in advisory.cve_links.select_related("cve").order_by("cve__cve_id")]
+    # Two short reads rather than a join, whose plan can go wrong on stale statistics.
+    cve_ids = list(advisory.cve_links.values_list("cve_id", flat=True))
+    cves = list(Cve.objects.filter(pk__in=cve_ids).order_by("cve_id"))
     groups, counts = listing.device_groups(advisory)
     try:
         vendor_label = vendors.get(advisory.vendor).label
