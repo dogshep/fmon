@@ -54,5 +54,7 @@ def test_check_key_fails_with_a_reason_and_records_it(key_file, damage):
     with pytest.raises(CommandError) as error:
         run("check_key")
     assert str(error.value)
+    if damage != "missing":
+        assert "Put back the saved key file" in str(error.value)
     [entry] = failed_entries()
     assert (entry.actor_type, entry.outcome) == ("console", "failed")

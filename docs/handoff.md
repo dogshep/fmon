@@ -1,4 +1,4 @@
-# Handoff (2026-12-20, after the Docker check)
+# Handoff (2026-12-20, after the quickstart run)
 
 ## Done
 - Vision, roadmap, constitution 1.0.0, feature 1 spec, plan and tasks.
@@ -21,8 +21,14 @@
   `reset-password` and `reset-mfa`. A saved credential's secret was in neither a plain
   `pg_dump` nor the container logs. Tests under Compose: 410 passed, 2 skipped.
 
+## Quickstart run (T088, 2026-12-20)
+- Every quickstart scenario passed on a clean Linux host. Clean server to first sign-in with a
+  second factor took 33 seconds of machine time (SC-001). Tests under Compose: 417 passed,
+  2 skipped. Details: [quickstart-run.md](../specs/001-foundation/checklists/quickstart-run.md).
+- Changed: the wrong-key error now says to put back the saved key file; quickstart.md points to
+  install.md for setup and mentions the temporary password a new user must change first.
+
 ## Not verified
-- **T088** (every quickstart scenario on a clean Linux host, timed for SC-001).
 - No dependency vulnerability scan. Export time for a very large log was not measured.
 
 ## For the maintainer to decide
