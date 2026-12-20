@@ -251,3 +251,31 @@ def test_no_route_changes_or_deletes_an_entry(users, clients):
     after = entry_rows()
     assert {key: after.get(key) for key in before} == before
     assert len(after) > len(before)
+
+
+def _contract_actions(path):
+    import re
+    from pathlib import Path
+
+    text = (Path(__file__).parents[2] / path).read_text("utf-8")
+    actions = set()
+    for line in text.splitlines():
+        if line.startswith("| ") and not line.startswith("| Group") and "`" in line:
+            cells = line.split("|")
+            actions |= set(re.findall(r"`([a-z_]+\.[a-z_]+)`", cells[2]))
+    return actions
+
+
+@pytest.mark.parametrize(
+    "contract",
+    [
+        "specs/001-foundation/contracts/audit-events.md",
+        "specs/002-cve-matching/contracts/audit-events.md",
+    ],
+)
+def test_every_contract_action_is_known(contract):
+    from fmon.audit.record import ACTIONS
+
+    found = _contract_actions(contract)
+    assert found
+    assert found <= ACTIONS
