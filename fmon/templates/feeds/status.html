@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Feeds{% endblock %}
+{% block content %}
+  <h1>Feeds</h1>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  {% if notice %}<p role="status">{{ notice }}</p>{% endif %}
+
+  <h2>Sources</h2>
+  <table class="wide" aria-label="Sources">
+    <thead><tr><th scope="col">Source</th><th scope="col">Last success</th><th scope="col">Last failure</th><th scope="col">First-run backfill</th></tr></thead>
+    <tbody>
+      {% for source in sources %}
+        <tr>
+          <td>{{ source }}</td>
+          <td>{{ source.last_success_at|date:"Y-m-d H:i"|default:"Never" }}</td>
+          <td>{% if source.last_failure_at %}{{ source.last_failure_at|date:"Y-m-d H:i" }}: {{ source.last_failure_reason }}{% else %}None{% endif %}</td>
+          <td>{% if source.key == "fortinet" or source.key == "paloalto" %}{{ source.get_backfill_state_display }}{% else %}Not needed{% endif %}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p>Times are UTC. Recalculations waiting: {{ queue }}.</p>
+  <form method="post" action="{% url 'feeds_refresh' %}">
+    {% csrf_token %}
+    <button type="submit">Refresh now</button>
+  </form>
+  <p><a href="{% url 'feeds_import' %}">Import a file</a> (for installs without internet access)</p>
+
+  <h2>Settings</h2>
+  <form method="post" action="{% url 'feeds_settings' %}">
+    {% csrf_token %}
+    <label for="refresh_hours">Refresh every (hours, 1 to 168)</label>
+    <input id="refresh_hours" name="refresh_hours" type="number" min="1" max="168" value="{{ settings.refresh_hours }}" required>
+    <label for="nvd_key">NVD API key{% if settings.nvd_key_set %} (a key is set; enter a new one to replace it){% endif %}</label>
+    <input id="nvd_key" name="nvd_key" type="password" autocomplete="off" maxlength="200">
+    {% if settings.nvd_key_set %}<label><input type="checkbox" name="remove_key" value="1" class="check"> Remove the NVD API key</label>{% endif %}
+    <button type="submit">Save settings</button>
+  </form>
+  <p>Next refresh: {{ settings.next_refresh_at|date:"Y-m-d H:i"|default:"when the worker starts" }}. Next weekly re-read of stored advisories: {{ settings.next_sweep_at|date:"Y-m-d H:i"|default:"after the first refresh" }}.</p>
+
+  <h2>Recent runs</h2>
+  {% if runs %}
+    <table class="wide" aria-label="Recent runs">
+      <thead><tr><th scope="col">Started</th><th scope="col">Kind</th><th scope="col">Outcome</th><th scope="col">Counts</th></tr></thead>
+      <tbody>
+        {% for run in runs %}
+          <tr>
+            <td>{{ run.started_at|date:"Y-m-d H:i" }}</td>
+            <td>{{ run.trigger }}{% if run.started_by %} by {{ run.started_by.display_name }}{% endif %}</td>
+            <td>{{ run.outcome|default:"Running" }}</td>
+            <td>{% for source, counts in run.counts.items %}{{ source }}: {% if counts.items %}{% for name, value in counts.items %}{{ name }} {{ value }}{% if not forloop.last %}, {% endif %}{% endfor %}{% else %}{{ counts }}{% endif %}{% if not forloop.last %}; {% endif %}{% endfor %}
+              {% for rejection in run.rejections %}<br>Rejected {{ rejection.id|default:"a file" }}: {{ rejection.reason }}{% endfor %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>No runs yet. The worker runs the first refresh when it starts.</p>
+  {% endif %}
+{% endblock %}

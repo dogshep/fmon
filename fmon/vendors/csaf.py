@@ -154,3 +154,26 @@ def severity_of(score):
     if score >= 4:
         return "MEDIUM"
     return "LOW" if score > 0 else "NONE"
+
+
+def vendor_names(document):
+    """The names of the top "vendor" branches of a CSAF product tree, if it is one."""
+    if not isinstance(document, dict):
+        return set()
+    tree = document.get("product_tree")
+    if not isinstance(tree, dict):
+        return set()
+    return {
+        str(branch.get("name") or "")
+        for branch in tree.get("branches") or ()
+        if isinstance(branch, dict) and branch.get("category") == "vendor"
+    }
+
+
+def as_json(body):
+    """A fetched body as a parsed object, or the bytes when it is not JSON (the parser then
+    rejects it with a reason)."""
+    try:
+        return json.loads(body)
+    except (ValueError, UnicodeDecodeError):
+        return body

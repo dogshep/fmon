@@ -30,7 +30,7 @@ class FakeVendor:
         Model("Widget-BIG-1", "BIG-1", "high-end", "Widget-Big", "Widget"),
     )
     hosts = frozenset()
-    backfill_cpes = ()
+    backfill_cpes = {}
 
     def __init__(self, unlisted_newer=NOT_AFFECTED):
         self.unlisted_newer = unlisted_newer

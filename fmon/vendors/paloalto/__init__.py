@@ -2,7 +2,7 @@
 
 from fmon.vendors.base import NOT_AFFECTED
 
-from . import csaf, versions
+from . import csaf, feed, versions
 
 
 class PaloAlto:
@@ -11,8 +11,8 @@ class PaloAlto:
     products = {"PAN-OS": ("PAN-OS",)}
     models = ()
     unlisted_newer = NOT_AFFECTED
-    hosts = frozenset({"security.paloaltonetworks.com"})
-    backfill_cpes = ("cpe:2.3:o:paloaltonetworks:pan-os",)
+    hosts = feed.HOSTS
+    backfill_cpes = {"cpe:2.3:o:paloaltonetworks:pan-os": "PAN-OS"}
 
     def parse_version(self, product, text):
         return versions.parse(text)
@@ -32,11 +32,23 @@ class PaloAlto:
     def parse_advisory(self, document):
         return csaf.parse(document)
 
-    def discover(self, http, since):
-        raise NotImplementedError("built with user story 2")
+    def discover(self, http, since=None):
+        return feed.discover(http, since)
 
-    def fetch(self, http, ref):
-        raise NotImplementedError("built with user story 2")
+    def fetch(self, http, ref, etag="", modified=""):
+        return feed.fetch(http, ref, etag, modified)
+
+    def backfill_ref(self, http, source_id):
+        return feed.backfill_ref(http, source_id)
+
+    def stored_ref(self, source_id, url):
+        return feed.stored_ref(source_id, url)
+
+    def advisory_ids(self, url):
+        return feed.advisory_ids(url)
+
+    def claims(self, document):
+        return feed.claims(document)
 
 
 VENDOR = PaloAlto()

@@ -15,6 +15,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - An append-only audit log with search and CSV export.
 - Installation with Docker Compose and HTTPS, and console commands for recovery.
 - CVE matching (feature 2, in progress): vendor advisories matched against a device list.
+- Advisory feeds: a `worker` service, the only one with outbound network access, fetches
+  Fortinet and Palo Alto advisories, NVD CVE details and the CISA known exploited catalogue;
+  `/feeds` for Platform Administrators, offline import, and `fmon feeds` and `fmon match`
+  commands.
 
 ### Dependencies
 
@@ -22,3 +26,4 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
   expansion and external entities (feature 2 research, section 8).
 - `openpyxl`: reads device lists kept as Excel files, in read-only mode (feature 2 research,
   section 13).
+- `pyyaml` (development only): the Compose network test reads `compose.yaml`.

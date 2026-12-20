@@ -58,6 +58,10 @@ ROUTES = {
     "advisories": (None, {"GET": SIGNED_IN}),
     # Every signed-in user sees the advisory; only its device section is scoped.
     "advisory": ("advisory", {"GET": SIGNED_IN}),
+    "feeds": (None, {"GET": PLATFORM}),
+    "feeds_settings": (None, {"POST": PLATFORM}),
+    "feeds_refresh": (None, {"POST": PLATFORM}),
+    "feeds_import": (None, {"GET": PLATFORM, "POST": PLATFORM}),
 }
 # Targets that exist for every signed-in user.
 SHARED = {"advisory"}

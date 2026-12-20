@@ -52,10 +52,12 @@ class FeedSettings(models.Model):
 
     id = models.PositiveSmallIntegerField(primary_key=True, default=1)
     refresh_hours = models.PositiveSmallIntegerField(default=6)
-    nvd_key_ciphertext = models.BinaryField(null=True)
-    nvd_key_nonce = models.BinaryField(null=True)
-    nvd_key_id = models.CharField(max_length=32, blank=True)
+    # The NVD API key, encrypted; named like a credential's so key rotation moves it too.
+    ciphertext = models.BinaryField(null=True)
+    nonce = models.BinaryField(null=True)
+    key_id = models.CharField(max_length=32, blank=True)
     next_refresh_at = models.DateTimeField(null=True)
+    next_sweep_at = models.DateTimeField(null=True)
 
     class Meta:
         db_table = "feed_settings"
@@ -69,7 +71,7 @@ class FeedSettings(models.Model):
 
     @property
     def nvd_key_set(self):
-        return bool(self.nvd_key_ciphertext)
+        return bool(self.ciphertext)
 
 
 TRIGGERS = ["schedule", "manual", "backfill", "sweep", "import"]
@@ -109,6 +111,10 @@ class Advisory(models.Model):
     )
     withdrawn = models.BooleanField(default=False)
     ranges_available = models.BooleanField(default=True)
+    # Where the vendor file was fetched, with its cache headers, for the weekly sweep.
+    source_url = models.URLField(max_length=500, blank=True, default="")
+    etag = models.CharField(max_length=200, blank=True, default="")
+    last_modified = models.CharField(max_length=100, blank=True, default="")
 
     class Meta:
         db_table = "advisory"

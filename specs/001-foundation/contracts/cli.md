@@ -11,3 +11,5 @@ Run as `docker compose run --rm app fmon <command>`. Each is audited with actor 
 | `unlock <email>` | clear a sign-in block |
 | `check-key` | verify the key against stored data; runs before the web server starts |
 | `rotate-key` | re-encrypt everything with the first key in the key file |
+
+Feature 2 adds `worker`, `feeds refresh|import|status` and `match recalc`: see [the feature 2 contract](../../002-cve-matching/contracts/cli.md).

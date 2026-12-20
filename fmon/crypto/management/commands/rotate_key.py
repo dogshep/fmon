@@ -4,6 +4,7 @@ from django.core.management import BaseCommand, CommandError
 from django.db import transaction
 
 from fmon.accounts.models import SecondFactor
+from fmon.advisories.models import FeedSettings
 from fmon.audit.record import CONSOLE, record
 from fmon.credentials.models import Credential
 from fmon.credentials.services import record_id
@@ -11,13 +12,14 @@ from fmon.crypto.check import verify_key
 from fmon.crypto.cipher import DecryptError, Encrypted, decrypt, encrypt
 from fmon.crypto.keys import KeyFileError, load_keyring
 from fmon.crypto.models import KeyCheck
+from fmon.feeds.settings import NVD_KEY_RECORD
 from fmon.scope import platform_scope
 
 
-def _move(model, primary, bound_to):
+def _move(rows, primary, bound_to):
     """Re-encrypt the rows of one table that use another key."""
     count = 0
-    for row in model.objects.exclude(key_id=primary).select_for_update():
+    for row in rows.exclude(key_id=primary).select_for_update():
         binding = bound_to(row)
         old = Encrypted(bytes(row.ciphertext), bytes(row.nonce), row.key_id)
         new = encrypt(decrypt(old, **binding), **binding)
@@ -34,12 +36,19 @@ def rotate():
         details = {
             "to": primary,
             "credentials": _move(
-                Credential,
+                Credential.objects.all(),
                 primary,
                 lambda row: {"client_id": row.client_id, "record_id": record_id(row)},
             ),
             "second_factors": _move(
-                SecondFactor, primary, lambda row: {"client_id": None, "record_id": row.id}
+                SecondFactor.objects.all(),
+                primary,
+                lambda row: {"client_id": None, "record_id": row.id},
+            ),
+            "feed_settings": _move(
+                FeedSettings.objects.exclude(ciphertext=None),
+                primary,
+                lambda row: {"client_id": None, "record_id": NVD_KEY_RECORD},
             ),
         }
         KeyCheck.objects.exclude(key_id=primary).delete()

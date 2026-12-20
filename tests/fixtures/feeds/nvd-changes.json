@@ -1,0 +1,83 @@
+{
+ "resultsPerPage": 2,
+ "startIndex": 0,
+ "totalResults": 2,
+ "format": "NVD_CVE",
+ "version": "2.0",
+ "timestamp": "2099-12-10T09:00:00.000",
+ "vulnerabilities": [
+  {
+   "cve": {
+    "id": "CVE-2099-0002",
+    "sourceIdentifier": "psirt@example.invalid",
+    "published": "2099-12-09T08:00:00.000",
+    "lastModified": "2099-12-11T08:00:00.000",
+    "vulnStatus": "Analyzed",
+    "descriptions": [
+     {
+      "lang": "es",
+      "value": "Descripci\u00f3n inventada."
+     },
+     {
+      "lang": "en",
+      "value": "An invented flaw, description changed at NVD."
+     }
+    ],
+    "metrics": {
+     "cvssMetricV31": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+        "baseScore": 7.5,
+        "baseSeverity": "HIGH"
+       }
+      }
+     ]
+    },
+    "references": [
+     {
+      "url": "https://fortiguard.fortinet.com/psirt/FG-IR-99-002",
+      "source": "psirt@example.invalid"
+     }
+    ]
+   }
+  },
+  {
+   "cve": {
+    "id": "CVE-2099-7777",
+    "sourceIdentifier": "psirt@example.invalid",
+    "published": "2099-12-09T08:00:00.000",
+    "lastModified": "2099-12-10T08:00:00.000",
+    "vulnStatus": "Analyzed",
+    "descriptions": [
+     {
+      "lang": "es",
+      "value": "Descripci\u00f3n inventada."
+     },
+     {
+      "lang": "en",
+      "value": "A CVE no stored advisory names."
+     }
+    ],
+    "metrics": {
+     "cvssMetricV31": [
+      {
+       "source": "nvd@nist.gov",
+       "type": "Primary",
+       "cvssData": {
+        "version": "3.1",
+        "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+        "baseScore": 5.0,
+        "baseSeverity": "MEDIUM"
+       }
+      }
+     ]
+    },
+    "references": []
+   }
+  }
+ ]
+}

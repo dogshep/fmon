@@ -23,7 +23,12 @@ dependencies = [
 fmon = "fmon.cli:main"
 
 [dependency-groups]
-dev = ["pytest", "pytest-django", "ruff"]
+dev = [
+    "pytest",
+    "pytest-django",
+    "pyyaml>=6.0.5",
+    "ruff",
+]
 
 [build-system]
 requires = ["hatchling"]

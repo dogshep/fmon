@@ -122,6 +122,20 @@ class Ref:
     extra: dict = field(default_factory=dict)
 
 
+@dataclass(frozen=True)
+class Fetched:
+    """An advisory document as fetched; ``document`` is None when it had not changed."""
+
+    document: object
+    url: str
+    etag: str = ""
+    last_modified: str = ""
+
+    @property
+    def not_modified(self):
+        return self.document is None
+
+
 @runtime_checkable
 class Vendor(Protocol):
     key: str
@@ -131,7 +145,8 @@ class Vendor(Protocol):
     models: tuple
     unlisted_newer: str
     hosts: frozenset
-    backfill_cpes: tuple
+    # CPE match string -> the product it stands for, for the NVD backfill
+    backfill_cpes: dict
 
     def parse_version(self, product, text): ...
     def branch(self, version): ...
@@ -140,7 +155,11 @@ class Vendor(Protocol):
     def platform(self, product, model): ...
     def parse_advisory(self, document): ...
     def discover(self, http, since): ...
-    def fetch(self, http, ref): ...
+    def fetch(self, http, ref, etag="", modified=""): ...
+    def backfill_ref(self, http, source_id): ...
+    def stored_ref(self, source_id, url): ...
+    def advisory_ids(self, url): ...
+    def claims(self, document): ...
 
 
 def to_json(standard):

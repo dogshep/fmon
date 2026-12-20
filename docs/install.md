@@ -79,6 +79,67 @@ the second factor and ends the user's sessions; they set up a new one at the nex
 
 After changing `FMON_HOST`, run `docker compose up -d --wait`.
 
+## Advisory feeds
+
+The `worker` service fetches security advisories and matches them against your devices. It is
+the only container with outbound network access; the web app, the database and the migration
+step have none. The worker publishes no ports. It runs the first refresh when it starts, then
+every 6 hours (change this on **Feeds**, as a Platform Administrator). The first time, it also
+finds older advisories through NVD, a few at a time, which can take an hour or more without an
+NVD key. Sign-in and the rest of FMON work meanwhile.
+
+It reaches these sites over HTTPS (port 443) only:
+
+| Site | For |
+|---|---|
+| `filestore.fortinet.com`, `www.fortiguard.com`, `fortiguard.fortinet.com` | Fortinet advisories (RSS and CSAF files) |
+| `security.paloaltonetworks.com` | Palo Alto Networks advisories (RSS, CSAF and CVE records) |
+| `services.nvd.nist.gov` | CVE descriptions and scores, and finding older advisories |
+| `www.cisa.gov`, `raw.githubusercontent.com` | the CISA known exploited catalogue, and its official mirror |
+
+Every call, refused or failed, is in the audit log as `feed.fetched`.
+
+**Proxy.** If outbound traffic must go through a proxy, set it in `.env`; the worker uses it:
+
+```sh
+HTTPS_PROXY=http://proxy.example.internal:3128
+```
+
+A proxy that inspects TLS needs its certificate authority trusted inside the image; FMON checks
+certificates and does not offer a way to turn that off.
+
+**NVD API key (optional).** Without a key NVD allows 5 calls in 30 seconds, so the first run is
+slow. Request a free key at <https://nvd.nist.gov/developers/request-an-api-key> and enter it on
+**Feeds**. It is stored encrypted like a credential and never shown again; `fmon rotate-key`
+re-encrypts it too.
+
+**Status and a refresh now.** **Feeds** shows each source's last success and failure, the
+first-run progress and recent runs. From the console:
+
+```sh
+docker compose run --rm worker fmon feeds refresh   # one refresh now
+docker compose run --rm app fmon feeds status
+```
+
+### Installs without internet access
+
+Leave the worker stopped (`docker compose up -d --wait app caddy`) and import files instead, on
+**Feeds** then **Import a file**, or with
+`docker compose run --rm -v "$PWD/file.json:/tmp/file.json:ro" app fmon feeds import /tmp/file.json`.
+Download them on a connected machine:
+
+| File | Where |
+|---|---|
+| A Fortinet advisory (CSAF JSON) | the **Download CSAF** link on the advisory's page at <https://www.fortiguard.com/psirt> |
+| A Palo Alto Networks advisory (CSAF JSON) | `https://security.paloaltonetworks.com/csaf/<advisory ID>` |
+| Many advisories at once | put the CSAF files in one ZIP (at most 5,000 files, 200 MB unpacked) |
+| The known exploited catalogue | <https://www.cisa.gov/known-exploited-vulnerabilities-catalog> (JSON) |
+| CVE details | an NVD API response, such as `https://services.nvd.nist.gov/rest/json/cves/2.0?cveId=<CVE ID>` |
+
+FMON recognises the kind from the content. Imported advisories are read and stored exactly as
+fetched ones; the page shows them as imported by you. Results shown from imported data are only
+as current as the last import.
+
 ## Back up
 
 Back up the database and the key **to different places**. A database backup holds no readable
