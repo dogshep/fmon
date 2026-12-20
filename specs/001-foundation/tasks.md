@@ -207,7 +207,7 @@ Uses only Phase 2 and US1 to run; client and credential entries appear once US2 
 - [X] T085 [P] Record any significant decision made while implementing in `docs/adr/`
 - [X] T086 [P] Update `docs/handoff.md` and `docs/roadmap.md`
 - [X] T087 Run `docker compose -f compose.yaml -f compose.test.yaml run --rm test`
-- [ ] T088 Run every scenario in quickstart.md on a clean Linux host or VM and time it (SC-001, under 30 minutes)
+- [x] T088 Run every scenario in quickstart.md on a clean Linux host or VM and time it (SC-001, under 30 minutes)
 
 ---
 

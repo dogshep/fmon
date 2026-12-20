@@ -1,19 +1,18 @@
 # Quickstart: validate the foundation
 
-Describes the finished feature; none of it runs until it is implemented.
+Describes the finished feature. Last run in full on 2026-12-20 (T088); results are in
+[quickstart-run.md](checklists/quickstart-run.md).
 
 ## Prerequisites
 A Linux host or VM with Docker Engine and the Compose plugin.
 
 ## Set up
-```sh
-git clone https://github.com/dogshep/fmon.git && cd fmon
-cp .env.example .env                 # set the host name
-mkdir -p secrets && docker compose run --rm --no-deps app fmon generate-key > secrets/fmon.key
-docker compose up -d --build
-docker compose run --rm app fmon create-admin
-```
-The install document (FR-017) also covers database passwords, key file permissions, upgrades and key backup.
+Follow steps 1 to 4 of [docs/install.md](../../docs/install.md): clone, fill in `.env` (host name,
+secret key and the three database passwords), build, create the key file with its owner and mode,
+start, and run `create-admin`. The install document (FR-017) also covers upgrades and key backup.
+
+A user added from **Users** has a temporary password. They must change it on `/account` before
+any other page opens, so do that first for the Viewer in the checks below.
 
 ## Scenarios
 | Check | Do | Expect |
