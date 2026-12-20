@@ -35,6 +35,17 @@
 See "Open" in the review. The main one: adding an email that already has an account shows a
 Client Administrator that account's name and second-factor state.
 
+Feature 2, result rule 6 (to check): the data model says a version is not affected when it is
+"past every affected interval on its branch with a fix named for that branch".
+`fmon/matching/rules.py` reads it as "past the affected interval just below the version, with a
+fix named between that interval's end and the version". Example: Palo Alto lists 11.1 as
+affected from 11.1.0 up to 11.1.2-h18 and from 11.1.3 up to 11.1.6-h1. Read literally, 11.1.2-h20
+would be unknown, because a later affected range exists above it. Read this way it is not
+affected, because 11.1.2-h18 fixes it. A version below every affected range on a listed branch is
+still unknown (rule 8). If you agree, the data model's wording should change to match; if not,
+`_past_with_fix` in `rules.py` and the oracle that made `tests/fixtures/known-answers.json`
+change instead.
+
 ## Feature 2 progress (2026-12-20)
 Phases 1 and 2 and user story 1 (T001 to T034) are built: the MVP. Advisories stored from
 vendor CSAF files are matched against devices and shown per client on `/advisories/<id>`.
