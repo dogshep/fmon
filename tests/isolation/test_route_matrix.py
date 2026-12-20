@@ -43,7 +43,7 @@ ROUTES = {
     "user_new": (None, {"GET": ADMINS | {"other"}, "POST": ADMINS | {"other"}}),
     "client": ("client", {"GET": ON_A}),
     "client_rename": ("client", {"GET": ADMINS, "POST": ADMINS}),
-    "client_archive": ("client", {"POST": PLATFORM}),
+    "client_archive": ("client", {"GET": PLATFORM, "POST": PLATFORM}),
     "client_restore": ("client", {"POST": PLATFORM}),
     "client_remove": ("client", {"GET": PLATFORM, "POST": PLATFORM}),
     "user": ("user", {"GET": ADMINS, "POST": ADMINS}),

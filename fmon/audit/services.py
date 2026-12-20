@@ -83,6 +83,8 @@ def parse_filters(data):
             until = start + length
         except OverflowError:
             until = None
+    if since and until and since >= until:
+        raise AuditError("The From time must be before the To time.")
     return Filters(
         given=given,
         user=given.get("user", ""),

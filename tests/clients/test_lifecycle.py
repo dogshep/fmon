@@ -77,6 +77,14 @@ def test_rename_to_a_taken_name_is_refused(admin, clients):
     assert entries("client.renamed") == []
 
 
+def test_refused_rename_keeps_the_real_name_on_the_page_and_in_the_log(admin, clients):
+    a, _ = clients
+    response = admin.post(f"/clients/{a.pk}/rename", {"name": "birch logistics"})
+    assert b"<h1>Rename Alder Dental</h1>" in response.content
+    [request] = [e for e in entries("request") if e.target_label.endswith("/rename")]
+    assert request.client_label == "Alder Dental"
+
+
 def test_archive_hides_and_makes_read_only(users, clients, admin, browser_for):
     a, _ = clients
     assert admin.post(f"/clients/{a.pk}/archive").status_code == 302
@@ -200,3 +208,15 @@ def test_single_organisation_needs_no_extra_setup(users, clients, browser_for):
     browser = browser_for(users["engineer"])
     assert browser.get("/clients").status_code == 200
     assert browser.get(f"/clients/{a.pk}").status_code == 200
+
+
+def test_archive_asks_first(admin, clients):
+    a, _ = clients
+    detail = admin.get(f"/clients/{a.pk}").content.decode()
+    assert f'href="/clients/{a.pk}/archive"' in detail
+    page = admin.get(f"/clients/{a.pk}/archive")
+    assert page.status_code == 200 and b"Archive client" in page.content
+    assert status_of(a) == "active" and entries("client.archived") == []
+    assert admin.post(f"/clients/{a.pk}/archive").status_code == 302
+    assert status_of(a) == "archived"
+    assert admin.get(f"/clients/{a.pk}/archive").url == f"/clients/{a.pk}"

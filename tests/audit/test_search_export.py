@@ -221,7 +221,13 @@ def test_others_are_refused(world, browser_for, role, path):
 
 @pytest.mark.parametrize("path", ["/audit", "/audit/export.csv"])
 @pytest.mark.parametrize(
-    "bad", [{"since": "yesterday"}, {"until": "2020-13-01"}, {"action": "made.up"}]
+    "bad",
+    [
+        {"since": "yesterday"},
+        {"until": "2020-13-01"},
+        {"action": "made.up"},
+        {"since": "2030-01-01", "until": "2020-01-01"},
+    ],
 )
 def test_a_filter_that_makes_no_sense_shows_nothing(world, browser_for, path, bad):
     users, _, _ = world

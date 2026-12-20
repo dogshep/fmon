@@ -91,9 +91,16 @@ def _state_change(request, client_id, change):
 
 
 @access(p.CLIENT_ARCHIVE)
-@require_POST
+@require_http_methods(["GET", "POST"])
 def client_archive(request, client_id):
-    return _state_change(request, client_id, services.archive)
+    """GET asks for confirmation; POST archives."""
+    if request.method == "POST":
+        return _state_change(request, client_id, services.archive)
+    client = services.get(request.user, client_id, p.CLIENT_ARCHIVE)
+    if client.status != "active":
+        return redirect("client", client.pk)
+    context = {"client": client, "assignments": services.assignments(request.user, client)}
+    return render(request, "clients/archive.html", context)
 
 
 @access(p.CLIENT_ARCHIVE)

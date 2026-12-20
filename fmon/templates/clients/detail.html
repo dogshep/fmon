@@ -10,9 +10,7 @@
   {% if actions.rename %}<p><a href="{% url 'client_rename' client.pk %}">Rename</a></p>{% endif %}
   {% if actions.archive %}
     {% if client.status == "active" %}
-      <form method="post" action="{% url 'client_archive' client.pk %}">
-        {% csrf_token %}<button type="submit">Archive</button>
-      </form>
+      <p><a href="{% url 'client_archive' client.pk %}">Archive</a></p>
     {% else %}
       <form method="post" action="{% url 'client_restore' client.pk %}">
         {% csrf_token %}<button type="submit">Restore</button>

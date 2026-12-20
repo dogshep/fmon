@@ -259,7 +259,34 @@ def test_nobody_disables_or_resets_themselves_here(users):
     assert fresh(admin).is_active and mfa.is_enrolled(admin)
 
 
+def test_client_admin_is_not_offered_account_actions_they_cannot_use(users, clients):
+    a, b = clients
+    admin = browser_for(users["client_admin"])
+    own = admin.get(f"/users/{users['viewer'].pk}").content.decode()
+    assert 'value="disable"' in own and "only be disabled" not in own
+    shared = users["engineer"]
+    assign(shared, b, "viewer")
+    page = admin.get(f"/users/{shared.pk}").content.decode()
+    assert 'value="disable"' not in page and 'value="reset"' not in page
+    assert 'value="password"' not in page and "only be disabled" in page
+    page = browser_for(users["platform_admin"]).get(f"/users/{shared.pk}").content.decode()
+    assert 'value="disable"' in page
+
+
 # Roles
+
+
+@pytest.mark.parametrize("action", ["change", "revoke"])
+def test_client_admin_cannot_change_their_own_role(users, clients, action):
+    a, _ = clients
+    admin = users["client_admin"]
+    browser = browser_for(admin)
+    page = browser.get(f"/users/{admin.pk}").content.decode()
+    assert 'value="revoke"' not in page and 'value="change"' not in page
+    response = act(browser, admin, action, client=str(a.pk), role="viewer")
+    assert response.status_code == 200 and b"your own role" in response.content
+    assert roles_of(admin) == {"Alder Dental": "client_admin"}
+    assert entries("role.changed") == entries("role.revoked") == []
 
 
 def test_grant_change_and_revoke(users, clients):

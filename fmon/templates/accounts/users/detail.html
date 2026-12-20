@@ -11,7 +11,7 @@
     <ul class="list">
       {% for assignment in assignments %}
         <li>
-          {{ assignment.client.name }}: {{ assignment.get_role_display }}{% if assignment.client.status == "archived" %} (client archived){% else %}
+          {{ assignment.client.name }}: {{ assignment.get_role_display }}{% if assignment.client.status == "archived" %} (client archived){% elif own_roles_locked %}{% else %}
           <form method="post" action="{% url 'user' person.pk %}" class="inline">
             {% csrf_token %}
             <input type="hidden" name="client" value="{{ assignment.client.pk }}">
@@ -29,7 +29,9 @@
     <p>No roles on clients you manage.</p>
   {% endif %}
 
-  {% if clients %}
+  {% if own_roles_locked %}
+    <p class="hint">Another administrator can change your own roles.</p>
+  {% elif clients %}
     <h3>Give a role</h3>
     <form method="post" action="{% url 'user' person.pk %}">
       {% csrf_token %}
@@ -57,7 +59,10 @@
     </form>
   {% endif %}
 
-  {% if not is_self %}
+  {% if not is_self and not manage_account %}
+    <h2>Account</h2>
+    <p>This account can only be disabled, reset or given a temporary password by a platform administrator.</p>
+  {% elif not is_self %}
     <h2>Account</h2>
     <form method="post" action="{% url 'user' person.pk %}">
       {% csrf_token %}

@@ -47,11 +47,13 @@ def test_request_body_is_not_recorded():
     assert created()
 
 
-def test_static_files_and_unknown_routes_are_recorded():
+def test_static_files_that_load_are_not_recorded_but_misses_and_unknown_routes_are():
     assert browser().get("/static/fmon.css").status_code == 200
+    assert entries() == []
+    assert browser().get("/static/invented-missing.css").status_code == 404
     assert browser().get("/nothing/invented-secret").status_code == 404
     static, unknown = entries()
-    assert (static.target_label, static.outcome) == ("static", "success")
+    assert (static.target_label, static.outcome) == ("static", "failed")
     assert (unknown.target_label, unknown.outcome) == ("unmatched", "failed")
     assert entries("access.denied") == []
 

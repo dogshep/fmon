@@ -67,8 +67,14 @@ class AuditMiddleware:
         match = request.resolver_match
         if match:
             route = match.route
+        elif request.path.startswith(settings.STATIC_URL):
+            # Stylesheets and scripts that load fine are not worth an entry each page;
+            # a missing or refused one still is.
+            if status < 400:
+                return
+            route = "static"
         else:
-            route = "static" if request.path.startswith(settings.STATIC_URL) else "unmatched"
+            route = "unmatched"
         if refused or status in REFUSALS:
             outcome = "refused"
         else:
