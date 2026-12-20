@@ -36,8 +36,8 @@ See "Open" in the review. The main one: adding an email that already has an acco
 Client Administrator that account's name and second-factor state.
 
 ## Next
-Feature 1 is complete. Next is feature 2 (FortiManager connector and fleet inventory, per
-[roadmap.md](roadmap.md); CVE matching is item 3) with `/speckit-specify`.
+T088 (timed quickstart on a clean Linux host). After that, feature 2 (FortiManager
+connector) with `/speckit-specify`.
 
 - Every view needs `@access(...)` from `fmon.access`, or it is refused.
 - Every new route goes in `ROUTES` in `tests/isolation/test_route_matrix.py`.

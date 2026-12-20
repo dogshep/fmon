@@ -1,6 +1,6 @@
 # Roadmap
 
-1. Foundation: clients, users, roles, encrypted credential storage, audit log (built; the Docker installation and the timed quickstart run are verified)
+1. Foundation: clients, users, roles, encrypted credential storage, audit log (built; the Docker installation is verified, the timed quickstart run is not)
 2. FortiManager connector and fleet inventory
 3. CVE matching and fleet dashboard
 4. Direct FortiGate connector and configuration backups
