@@ -37,7 +37,8 @@ Client Administrator that account's name and second-factor state.
 
 ## Next
 Feature 2 (CVE matching) is specified in
-`specs/002-cve-matching/spec.md`; next is `/speckit-clarify` or `/speckit-plan`. Shep chose to
+`specs/002-cve-matching/spec.md` and planned in `plan.md` beside it (CSAF from both vendors, NVD,
+CISA KEV, a new `worker` service as the only container with network). Next is `/speckit-tasks`. Shep chose to
 build matching before the FortiManager connector, with a manual and spreadsheet device list that
 covers every FortiGate F-series and G-series model.
 
