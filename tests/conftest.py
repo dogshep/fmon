@@ -161,6 +161,6 @@ def pytest_sessionfinish(session, exitstatus):
         if reporter:
             reporter.ensure_newline()
             reporter.write_line("Requests to hosts that are not source hosts:", red=True)
-            for source, host, url in wrong[:20]:
+            for source, _host, url in wrong[:20]:
                 reporter.write_line(f"  {source}: {url}", red=True)
         session.exitstatus = pytest.ExitCode.TESTS_FAILED

@@ -9,6 +9,7 @@ finish; a refresh cut short is recorded as partial and changes nothing.
 import logging
 import signal
 import time
+import traceback
 
 from fmon import vendors
 from fmon.advisories.models import DONE, AdvisorySource
@@ -82,8 +83,10 @@ class Worker:
             started = self.clock()
             try:
                 self.tick()
-            except Exception:  # keep the worker alive; the cause is in the log
-                log.exception("worker pass failed")
+            except Exception as error:  # keep the worker alive; the place is in the log
+                # The type and the frames only: exception text can carry data.
+                frames = "".join(traceback.format_tb(error.__traceback__))
+                log.error("worker pass failed: %s\n%s", type(error).__name__, frames)
             while not self.stopping and self.clock() - started < QUEUE_EVERY:
                 self.sleep(1)
         log.info("worker stopped")

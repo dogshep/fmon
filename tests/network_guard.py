@@ -9,9 +9,9 @@ import ipaddress
 import socket
 from urllib.parse import urlsplit
 
+from fmon import vendors
 from fmon.feeds import kev, nvd
 from fmon.feeds.http import Client
-from fmon import vendors
 
 # The HTTP client's own tests use invented hosts under .invalid, a name that can
 # never resolve (RFC 2606), so they cannot reach anything either.
