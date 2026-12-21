@@ -14,7 +14,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
   with key rotation.
 - An append-only audit log with search and CSV export.
 - Installation with Docker Compose and HTTPS, and console commands for recovery.
-- CVE matching (feature 2, in progress): vendor advisories matched against a device list.
+- CVE matching (feature 2): vendor advisories matched against each client's device list, with
+  results affected, conditional, older branch (not listed), unknown or not affected; advisory
+  pages, a fleet view across the user's clients, the lowest fixing version per device, and CSV
+  exports.
+- Device lists per client: added by hand or from a CSV or Excel file with a preview, edited,
+  archived and restored, with a history of changes.
 - Advisory feeds: a `worker` service, the only one with outbound network access, fetches
   Fortinet and Palo Alto advisories, NVD CVE details and the CISA known exploited catalogue;
   `/feeds` for Platform Administrators, offline import, and `fmon feeds` and `fmon match`
@@ -25,6 +30,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
   advisory's version ranges change, and a passed review date reopens the match.
 - `fmon feeds reparse`: reads the stored advisory files again with the current parsers, so an
   upgrade that reads advisories better also applies to advisories already stored.
+
+### Security
+
+- An NVD API key must be letters, digits and hyphens, and a request the HTTP library refuses
+  no longer puts the header value in the audit log.
+- The worker logs the type and place of a failure, not the exception text.
+- Excel files that unpack to more than 50 MB are refused before reading.
+- A deeply nested JSON advisory file is rejected like any unreadable file.
+- An advisory's vendor link is kept only when it is an `https://` address.
 
 ### Fixed
 

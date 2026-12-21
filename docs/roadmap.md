@@ -1,7 +1,7 @@
 # Roadmap
 
 1. Foundation: clients, users, roles, encrypted credential storage, audit log (built and verified, including the Docker installation and the timed quickstart)
-2. CVE matching and fleet dashboard, with a manual and spreadsheet device list (spec: `specs/002-cve-matching`)
+2. CVE matching and fleet dashboard, with a manual and spreadsheet device list (built; the live quickstart run on a connected host is left; spec: `specs/002-cve-matching`)
 3. FortiManager connector and fleet inventory (fills the same device list)
 4. Direct FortiGate connector and configuration backups
 5. Panorama connector
@@ -24,3 +24,5 @@ The first release is 1 to 5, read-only.
   (`FGT60F...` gives 60F)
 - Support dates: show each branch's end of engineering support and end of support, and warn
   before a branch runs out
+- Advisory source keys from the vendor registry instead of a database check, so a new vendor
+  needs no migration (feature 2 constitution review, open item 1)
