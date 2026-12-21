@@ -80,6 +80,23 @@ ROUTES = {
     "feeds_refresh": (None, {"POST": PLATFORM}),
     "feeds_import": (None, {"GET": PLATFORM, "POST": PLATFORM}),
 }
+# The templates Feature 2 added, for the checks that must cover them.
+TEMPLATES_OF_FEATURE_2 = (
+    "advisories/detail.html",
+    "advisories/list.html",
+    "devices/archive.html",
+    "devices/batch.html",
+    "devices/detail.html",
+    "devices/form.html",
+    "devices/import.html",
+    "devices/list.html",
+    "feeds/_freshness.html",
+    "feeds/import.html",
+    "feeds/status.html",
+    "fleet/summary.html",
+    "matches/mark.html",
+    "matches/mark_text.html",
+)
 # Targets addressed by their client and their own ID.
 PAIRS = {"credential", "batch"}
 # Targets that exist for every signed-in user.
