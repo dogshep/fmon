@@ -127,6 +127,14 @@ docker compose run --rm worker fmon feeds refresh   # one refresh now
 docker compose run --rm app fmon feeds status
 ```
 
+**After an upgrade.** When a new FMON version reads advisory files better, advisories that were
+already stored keep what the old version made of them until the vendor changes them. Read the
+stored files again (no network needed); the changed ones are recalculated:
+
+```sh
+docker compose run --rm app fmon feeds reparse   # --vendor fortinet for one vendor
+```
+
 ### Installs without internet access
 
 Leave the worker stopped (`docker compose up -d --wait app caddy`) and import files instead, on
