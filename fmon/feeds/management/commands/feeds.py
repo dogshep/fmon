@@ -4,15 +4,13 @@ from pathlib import Path
 
 from django.core.management import BaseCommand, CommandError
 
-from fmon.advisories.models import AdvisorySource, FeedSettings
+from fmon import vendors
+from fmon.advisories.models import KEV, NVD, AdvisorySource, FeedSettings
 from fmon.audit.record import CONSOLE
 from fmon.feeds import refresh, reparse
 from fmon.feeds.importing import MAX_UPLOAD, ImportRefused, import_file
 from fmon.matching.models import RecalcRequest
 from fmon.scope import platform_scope
-
-SOURCES = ("fortinet", "paloalto", "nvd", "kev")
-VENDORS = ("fortinet", "paloalto")
 
 
 class Command(BaseCommand):
@@ -24,13 +22,13 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         actions = parser.add_subparsers(dest="action", required=True)
         run = actions.add_parser("refresh", help="one refresh now (needs the network)")
-        run.add_argument("--source", choices=SOURCES, action="append")
+        run.add_argument("--source", choices=(*vendors.keys(), NVD, KEV), action="append")
         load = actions.add_parser("import", help="import a CSAF, ZIP, KEV or NVD file")
         load.add_argument("file")
         again = actions.add_parser(
             "reparse", help="read the stored advisory files again with the current parsers"
         )
-        again.add_argument("--vendor", choices=VENDORS, action="append")
+        again.add_argument("--vendor", choices=vendors.keys(), action="append")
         actions.add_parser("status", help="sources, backfill and queue")
 
     def handle(self, *args, action, **options):
@@ -77,7 +75,7 @@ class Command(BaseCommand):
                 line = f"{source.key}: last success {success}"
                 if source.last_failure_at:
                     line += f"; last failure {source.last_failure_at}: {source.last_failure_reason}"
-                if source.key in ("fortinet", "paloalto"):
+                if source.key in vendors.keys():
                     line += f"; backfill {source.backfill_state}"
                 self.stdout.write(line)
             waiting = RecalcRequest.objects.filter(taken_at=None).count()

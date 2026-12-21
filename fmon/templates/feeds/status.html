@@ -14,7 +14,7 @@
           <td>{{ source }}</td>
           <td>{{ source.last_success_at|date:"Y-m-d H:i"|default:"Never" }}</td>
           <td>{% if source.last_failure_at %}{{ source.last_failure_at|date:"Y-m-d H:i" }}: {{ source.last_failure_reason }}{% else %}None{% endif %}</td>
-          <td>{% if source.key == "fortinet" or source.key == "paloalto" %}{{ source.get_backfill_state_display }}{% else %}Not needed{% endif %}</td>
+          <td>{% if source.key in vendor_keys %}{{ source.get_backfill_state_display }}{% else %}Not needed{% endif %}</td>
         </tr>
       {% endfor %}
     </tbody>

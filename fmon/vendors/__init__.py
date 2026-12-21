@@ -27,6 +27,11 @@ def all():
     return tuple(_load().values())
 
 
+def keys():
+    """The registered vendors' keys, which are also their advisory source keys."""
+    return tuple(_load())
+
+
 def register(vendor):
     """For tests: add a vendor module (such as a fake one) to the registry."""
     _load()[vendor.key] = vendor
