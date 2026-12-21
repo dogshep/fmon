@@ -1,4 +1,4 @@
-"""``fmon feeds refresh|import|status`` (contracts/cli.md), audited with actor ``console``."""
+"""``fmon feeds refresh|import|reparse|status`` (contracts/cli.md), actor ``console``."""
 
 from pathlib import Path
 
@@ -6,16 +6,20 @@ from django.core.management import BaseCommand, CommandError
 
 from fmon.advisories.models import AdvisorySource, FeedSettings
 from fmon.audit.record import CONSOLE
-from fmon.feeds import refresh
+from fmon.feeds import refresh, reparse
 from fmon.feeds.importing import MAX_UPLOAD, ImportRefused, import_file
 from fmon.matching.models import RecalcRequest
 from fmon.scope import platform_scope
 
 SOURCES = ("fortinet", "paloalto", "nvd", "kev")
+VENDORS = ("fortinet", "paloalto")
 
 
 class Command(BaseCommand):
-    help = "Refresh advisories now, import an advisory file, or show the feeds' status."
+    help = (
+        "Refresh advisories now, import an advisory file, read the stored files again, "
+        "or show the feeds' status."
+    )
 
     def add_arguments(self, parser):
         actions = parser.add_subparsers(dest="action", required=True)
@@ -23,6 +27,10 @@ class Command(BaseCommand):
         run.add_argument("--source", choices=SOURCES, action="append")
         load = actions.add_parser("import", help="import a CSAF, ZIP, KEV or NVD file")
         load.add_argument("file")
+        again = actions.add_parser(
+            "reparse", help="read the stored advisory files again with the current parsers"
+        )
+        again.add_argument("--vendor", choices=VENDORS, action="append")
         actions.add_parser("status", help="sources, backfill and queue")
 
     def handle(self, *args, action, **options):
@@ -49,6 +57,17 @@ class Command(BaseCommand):
         self.stdout.write(f"Imported {path.name} ({outcome.kind}): {outcome.counts}")
         for line in outcome.rejected:
             self.stdout.write(f"Rejected {line}")
+
+    def _reparse(self, vendor=None, **_):
+        outcome = reparse.run(vendor, actor=CONSOLE)
+        for name in outcome.changed:
+            self.stdout.write(f"Changed {name}")
+        self.stdout.write(f"Reparse finished: {outcome.counts}")
+        if outcome.changed:
+            self.stdout.write(
+                "The changed advisories are queued for recalculation: the worker does it, "
+                "or run `fmon match recalc`."
+            )
 
     def _status(self, **_):
         with platform_scope():

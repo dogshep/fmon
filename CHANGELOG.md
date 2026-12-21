@@ -23,6 +23,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
   or risk accepted, with a reason and an optional review date, from `/matches/<id>/mark`. A
   marked match leaves the open list; the mark clears itself when the device's version or the
   advisory's version ranges change, and a passed review date reopens the match.
+- `fmon feeds reparse`: reads the stored advisory files again with the current parsers, so an
+  upgrade that reads advisories better also applies to advisories already stored.
 
 ### Fixed
 

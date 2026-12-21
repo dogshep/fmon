@@ -12,7 +12,7 @@ Names are stable: filters and exports rely on them.
 | Clients | `client.created`, `client.renamed`, `client.archived`, `client.restored`, `client.removed` |
 | Credentials | `credential.created`, `credential.replaced`, `credential.deleted` |
 | Operation | `audit.exported`, `key.rotated`, `key.check_failed` |
-| Feeds (feature 2) | `feed.fetched`, `feed.refreshed`, `feed.imported`, `feed.settings_changed`, `feed.refresh_requested` |
+| Feeds (feature 2) | `feed.fetched`, `feed.refreshed`, `feed.imported`, `feed.reparsed`, `feed.settings_changed`, `feed.refresh_requested` |
 | Advisories (feature 2) | `advisory.created`, `advisory.revised`, `advisory.withdrawn`, `advisory.rejected` |
 | Devices (feature 2) | `device.created`, `device.updated`, `device.archived`, `device.restored`, `device.import_previewed`, `device.imported`, `device.import_cancelled` |
 | Marks (feature 2) | `match.marked`, `match.mark_cleared` |
