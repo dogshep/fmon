@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Mark {{ advisory.source_id }} on {{ device.name }}{% endblock %}
+{% block content %}
+  <h1>Mark {{ advisory.source_id }} on {{ device.name }}</h1>
+  <p><a href="{% url 'advisory' advisory.pk %}">{{ advisory.source_id }}</a> {{ advisory.title }}, on <a href="{% url 'device' device.pk %}">{{ device.name }}</a> of {{ client.name }}.</p>
+  <p>Result: <span class="result-{{ match.result }}">{{ label }}</span>, based on advisory revision {{ match.advisory_revision.number }} and version {{ match.device_version|default:"not given" }}.</p>
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+  {% if mark %}
+    <h2>Current mark</h2>
+    {% include "matches/mark_text.html" with mark=mark state=mark_state %}
+    {% if not mark.cleared_at %}
+      <form method="post" action="{% url 'match_mark' match.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="clear">
+        <button type="submit">Clear this mark</button>
+      </form>
+    {% endif %}
+  {% endif %}
+
+  {% if markable %}
+    <h2>{% if mark and not mark.cleared_at %}Replace the mark{% else %}Mark as handled{% endif %}</h2>
+    <p class="hint">A marked match leaves the open list. The mark is cleared when the device's version or the advisory's version ranges change. When its review date passes, the match counts as open again.</p>
+    <form method="post" action="{% url 'match_mark' match.pk %}">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="mark">
+      <fieldset>
+        <legend>Kind</legend>
+        {% for key, text in kinds %}
+          <label><input type="radio" name="kind" value="{{ key }}" class="check"{% if values.kind == key %} checked{% endif %} required> {{ text }}</label>
+        {% endfor %}
+      </fieldset>
+      <label for="reason">Reason</label>
+      <textarea id="reason" name="reason" rows="4" maxlength="{{ limit }}" required>{{ values.reason|default:"" }}</textarea>
+      <p class="hint">What was done, or why the risk is accepted. Up to 2,000 characters.</p>
+      <label for="review_on">Review date (optional)</label>
+      <input id="review_on" name="review_on" type="date" min="{{ today }}" value="{{ values.review_on|default:"" }}">
+      <button type="submit">Save mark</button>
+    </form>
+  {% else %}
+    <p role="status">A match whose result is unknown cannot be marked. Enter or correct the device's version, or wait for the advisory's ranges.</p>
+  {% endif %}
+  <p><a href="{% url 'device' device.pk %}">Back to {{ device.name }}</a></p>
+{% endblock %}

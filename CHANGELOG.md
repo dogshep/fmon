@@ -19,6 +19,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
   Fortinet and Palo Alto advisories, NVD CVE details and the CISA known exploited catalogue;
   `/feeds` for Platform Administrators, offline import, and `fmon feeds` and `fmon match`
   commands.
+- Marks: an Engineer or above marks an affected, conditional or older-branch match as mitigated
+  or risk accepted, with a reason and an optional review date, from `/matches/<id>/mark`. A
+  marked match leaves the open list; the mark clears itself when the device's version or the
+  advisory's version ranges change, and a passed review date reopens the match.
 
 ### Dependencies
 

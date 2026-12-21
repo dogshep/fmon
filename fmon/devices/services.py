@@ -12,7 +12,7 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 
 from fmon import vendors
-from fmon.audit.record import SYSTEM, record
+from fmon.audit.record import record
 from fmon.clients import permissions
 from fmon.clients.permissions import DEVICE_MANAGE, DEVICE_VIEW
 from fmon.matching.models import DEVICE, Mark, RecalcRequest
@@ -164,18 +164,9 @@ def update(device, values, *, kind, by, actor):
 
 def _clear_marks(device):
     """A mark was made for one version; a new version needs a new look (data model, Mark)."""
-    for mark in Mark.objects.filter(device=device, cleared_at=None).select_related("advisory"):
-        mark.cleared_at = timezone.now()
-        mark.cleared_reason = "version_changed"
-        mark.save(update_fields=["cleared_at", "cleared_reason"])
-        record(
-            "match.mark_cleared",
-            "success",
-            actor=SYSTEM,
-            client=device.client,
-            target=("mark", mark.pk, f"{device.name} {mark.advisory.source_id}"),
-            details={"reason": "version_changed"},
-        )
+    from fmon.matching import marks
+
+    marks.clear_outdated(Mark.objects.filter(device=device))
 
 
 # With permission checks, for the pages.

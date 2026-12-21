@@ -9,8 +9,6 @@ CISA catalogue. A match with a mark in force is out of the open list; ``marked``
 from dataclasses import dataclass, field
 
 from django.core.paginator import Paginator
-from django.db.models import Q
-from django.utils import timezone
 
 from fmon import vendors
 from fmon.advisories.models import AdvisoryCve, AdvisoryRevision, Cve
@@ -18,6 +16,7 @@ from fmon.clients.models import ACTIVE as CLIENT_ACTIVE
 from fmon.clients.models import Client
 from fmon.devices.models import ACTIVE, Device
 
+from . import marks
 from . import models as m
 
 SEVERITIES = ("CRITICAL", "HIGH", "MEDIUM", "LOW", "NONE")
@@ -27,15 +26,6 @@ PER_PAGE = 50
 FILTERS = ("client", "vendor", "product", "severity", "result", "kev", "marked")
 # Affected and conditional first, then older branch, then unknown (contracts/web.md).
 RANK = {m.AFFECTED: 0, m.CONDITIONAL: 0, m.OLDER_BRANCH: 1, m.UNKNOWN: 2}
-
-
-def marks_in_force(today=None):
-    """(device, advisory) pairs with a mark not cleared whose review date has not passed."""
-    today = today or timezone.localdate()
-    marks = m.Mark.objects.filter(cleared_at=None).filter(
-        Q(review_on=None) | Q(review_on__gte=today)
-    )
-    return set(marks.values_list("device_id", "advisory_id"))
 
 
 @dataclass
@@ -117,7 +107,7 @@ def matches(filters, devices_seen=None):
     if devices_seen is None:
         devices_seen = active_devices(given)
     want_marked = given.get("marked") == "1"
-    marked = marks_in_force()
+    marked = marks.in_force_pairs()
     facts = _cve_facts()
     revisions = _revisions()
     rows = m.Match.objects.all()
