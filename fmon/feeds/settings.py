@@ -1,5 +1,6 @@
 """Feed settings: the refresh interval and the optional NVD API key (encrypted, never shown)."""
 
+import re
 from datetime import timedelta
 
 from django.db import transaction
@@ -11,6 +12,8 @@ from fmon.clients import permissions
 from fmon.crypto.cipher import Encrypted, decrypt, encrypt
 
 NVD_KEY_RECORD = "feed_settings:nvd_key"
+# NVD keys are UUIDs; anything else with a space or line break could not travel in a header.
+NVD_KEY_FORMAT = re.compile(r"[A-Za-z0-9-]{1,100}")
 
 
 class SettingsError(Exception):
@@ -50,6 +53,8 @@ def change(user, *, refresh_hours=None, nvd_key=None, remove_key=False):
             row.ciphertext, row.nonce, row.key_id = None, None, ""
             details["nvd_api"] = "removed"
     elif nvd_key:
+        if not NVD_KEY_FORMAT.fullmatch(nvd_key.strip()):
+            raise SettingsError("An NVD API key has only letters, digits and hyphens.")
         value = encrypt(nvd_key.strip().encode(), client_id=None, record_id=NVD_KEY_RECORD)
         row.ciphertext, row.nonce, row.key_id = value.ciphertext, value.nonce, value.key_id
         details["nvd_api"] = "set"

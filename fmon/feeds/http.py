@@ -148,7 +148,11 @@ class Client:
             except TimeoutError:
                 self._record(current, "failed", started, error="timed out")
                 raise FetchError("timed out") from None
-            except (urllib.error.URLError, OSError, ValueError) as error:
+            except ValueError:
+                # A header or address the library refuses; its message quotes the value.
+                self._record(current, "failed", started, error="request refused by the library")
+                raise FetchError("could not send the request") from None
+            except (urllib.error.URLError, OSError) as error:
                 reason = getattr(error, "reason", error)
                 self._record(current, "failed", started, error=str(reason)[:200])
                 raise FetchError(f"could not connect: {str(reason)[:200]}") from None

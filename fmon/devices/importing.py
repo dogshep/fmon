@@ -36,6 +36,8 @@ COLUMNS = ("vendor", "product", "model", "serial", "version", "name")
 REQUIRED = ("vendor", "product", "name")
 MAX_ROWS = 5000
 MAX_BYTES = 5 * 1024 * 1024
+# A 5,000-row workbook unpacks to a few MB; a small file that unpacks far larger is a bomb.
+MAX_UNPACKED = 50 * 1024 * 1024
 KEEP = timedelta(hours=24)
 NEW, UPDATE, REJECTED = "new", "update", "rejected"
 
@@ -63,8 +65,17 @@ def _table_from_csv(data):
 
 
 def _table_from_xlsx(data):
+    import zipfile
+
     from openpyxl import load_workbook
 
+    # zipfile stops reading a member at its stated size, so the stated sizes are a limit.
+    try:
+        unpacked = sum(entry.file_size for entry in zipfile.ZipFile(io.BytesIO(data)).infolist())
+    except zipfile.BadZipFile:
+        raise ImportRefused("The Excel file cannot be read.") from None
+    if unpacked > MAX_UNPACKED:
+        raise ImportRefused("The Excel file is larger than 50 MB unpacked.")
     try:
         book = load_workbook(io.BytesIO(data), read_only=True, data_only=True)
     except Exception:  # openpyxl raises many kinds for a damaged or hostile file

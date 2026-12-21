@@ -63,7 +63,8 @@ def store(vendor, standard, raw, collected_by, *, actor=SYSTEM):
     )
     fields = {
         "title": standard.title[:500],
-        "url": standard.url[:500],
+        # Shown as a link to every user: only an https address, never javascript: or data:.
+        "url": standard.url[:500] if standard.url.lower().startswith("https://") else "",
         "published_at": standard.published_at,
         "source_changed_at": standard.source_changed_at,
         "collected_at": now,

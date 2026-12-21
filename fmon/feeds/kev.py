@@ -46,7 +46,7 @@ def read(body):
     """cve ID -> Entry. Raises KevError for anything that is not the catalogue."""
     try:
         data = json.loads(body) if isinstance(body, bytes | str) else body
-    except (ValueError, UnicodeDecodeError):
+    except (ValueError, UnicodeDecodeError, RecursionError):
         raise KevError("the KEV file is not JSON") from None
     if not looks_like(data):
         raise KevError("the file is not the KEV catalogue")
