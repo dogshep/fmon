@@ -1,0 +1,149 @@
+{
+ "document": {
+  "category": "csaf_security_advisory",
+  "csaf_version": "2.0",
+  "lang": "en-US",
+  "title": "Invented issue on whole branches",
+  "publisher": {
+   "category": "vendor",
+   "name": "Example Vendor PSIRT",
+   "namespace": "https://example.invalid"
+  },
+  "notes": [
+   {
+    "category": "summary",
+    "title": "Summary",
+    "text": "Invented advisory FG-IR-99-005 for tests."
+   },
+   {
+    "category": "legal_disclaimer",
+    "title": "Disclaimer",
+    "text": "Invented text."
+   }
+  ],
+  "references": [
+   {
+    "category": "self",
+    "summary": "Advisory",
+    "url": "https://fortiguard.example.invalid/psirt/FG-IR-99-005"
+   }
+  ],
+  "tracking": {
+   "id": "FG-IR-99-005",
+   "status": "final",
+   "version": "0",
+   "initial_release_date": "2099-01-14T00:00:00",
+   "current_release_date": "2099-02-03T00:00:00",
+   "revision_history": [
+    {
+     "date": "2099-01-14T00:00:00",
+     "number": "0",
+     "summary": "Initial release"
+    }
+   ],
+   "generator": {
+    "engine": {
+     "name": "invented"
+    }
+   }
+  }
+ },
+ "product_tree": {
+  "branches": [
+   {
+    "category": "vendor",
+    "name": "Fortinet",
+    "branches": [
+     {
+      "category": "product_name",
+      "name": "FortiOS",
+      "branches": [
+       {
+        "category": "product_version_range",
+        "name": "7.0 all versions",
+        "product": {
+         "name": "FortiOS 7.0 all versions",
+         "product_id": "FortiOS 7.0 all versions"
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": "6.4 all versions",
+        "product": {
+         "name": "FortiOS 6.4 all versions",
+         "product_id": "FortiOS 6.4 all versions"
+        }
+       },
+       {
+        "category": "product_version_range",
+        "name": ">=7.2.0|<=7.2.8",
+        "product": {
+         "name": "FortiOS >=7.2.0|<=7.2.8",
+         "product_id": "FortiOS >=7.2.0|<=7.2.8"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "7.2.9",
+        "product": {
+         "name": "FortiOS 7.2.9",
+         "product_id": "FortiOS-7.2.9"
+        }
+       },
+       {
+        "category": "product_version",
+        "name": "6.4.16",
+        "product": {
+         "name": "FortiOS 6.4.16",
+         "product_id": "FortiOS-6.4.16"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "vulnerabilities": [
+  {
+   "cve": "CVE-2099-0005",
+   "product_status": {
+    "known_affected": [
+     "FortiOS >=7.2.0|<=7.2.8",
+     "FortiOS 7.0 all versions",
+     "FortiOS 6.4 all versions"
+    ],
+    "known_not_affected": [
+     "FortiOS-7.2.9",
+     "FortiOS-6.4.16"
+    ]
+   },
+   "remediations": [
+    {
+     "category": "vendor_fix",
+     "details": "FortiOS 7.2: Upgrade to 7.2.9 or above\nFortiOS 7.0: Migrate to a fixed release\nFortiOS 6.4: Upgrade to 6.4.16 or above",
+     "product_ids": [
+      "FortiOS >=7.2.0|<=7.2.8",
+      "FortiOS 7.0 all versions",
+      "FortiOS 6.4 all versions"
+     ]
+    }
+   ],
+   "scores": [
+    {
+     "products": [
+      "FortiOS >=7.2.0|<=7.2.8",
+      "FortiOS 7.0 all versions",
+      "FortiOS 6.4 all versions"
+     ],
+     "cvss_v3": {
+      "version": "3.1",
+      "baseScore": 5.3,
+      "baseSeverity": "MEDIUM",
+      "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N"
+     }
+    }
+   ]
+  }
+ ]
+}

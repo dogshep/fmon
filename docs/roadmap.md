@@ -13,3 +13,14 @@ The first release is 1 to 5, read-only.
 ## Future ideas
 
 - News ticker: RSS feeds from the firewall vendors and for CVEs
+- Fortinet versions, mostly for the FortiManager connector: read build numbers and the
+  `7.4.10-b2867` form; decode FortiManager's split version fields (major, minor, patch where -1
+  means none, build)
+- Fortinet special builds: recognise a special-branch build of the same x.y.z (fewer models get
+  it) instead of calling the version unknown
+- Fortinet fix lines: read "Upgrade to upcoming 7.6.10 or above" (fix announced, not out yet) and
+  "Migrate to a fixed release" (no fix on that branch) and show them on the advisory and match
+- Models from serial numbers: when a device record has no model, take it from the serial prefix
+  (`FGT60F...` gives 60F)
+- Support dates: show each branch's end of engineering support and end of support, and warn
+  before a branch runs out

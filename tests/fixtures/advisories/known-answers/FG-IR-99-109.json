@@ -50,10 +50,10 @@
       "branches": [
        {
         "category": "product_version_range",
-        "name": "7.4 all versions",
+        "name": "7.4 some versions",
         "product": {
-         "name": "FortiOS 7.4 all versions",
-         "product_id": "FortiOS 7.4 all versions"
+         "name": "FortiOS 7.4 some versions",
+         "product_id": "FortiOS 7.4 some versions"
         }
        },
        {
@@ -75,7 +75,7 @@
    "cve": "CVE-2099-1108",
    "product_status": {
     "known_affected": [
-     "FortiOS 7.4 all versions"
+     "FortiOS 7.4 some versions"
     ],
     "known_not_affected": [
      "FortiOS-7.4.4"
@@ -86,14 +86,14 @@
      "category": "vendor_fix",
      "details": "FortiOS 7.4: Upgrade to 7.4.4 or above",
      "product_ids": [
-      "FortiOS 7.4 all versions"
+      "FortiOS 7.4 some versions"
      ]
     }
    ],
    "scores": [
     {
      "products": [
-      "FortiOS 7.4 all versions"
+      "FortiOS 7.4 some versions"
      ],
      "cvss_v3": {
       "version": "3.1",

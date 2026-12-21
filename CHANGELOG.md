@@ -24,6 +24,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
   marked match leaves the open list; the mark clears itself when the device's version or the
   advisory's version ranges change, and a passed review date reopens the match.
 
+### Fixed
+
+- Fortinet advisories that list a whole branch ("FortiOS 7.2 all versions") are matched instead
+  of giving unknown for every FortiOS device.
+
 ### Dependencies
 
 - `defusedxml`: vendor RSS feeds and spreadsheet files are untrusted XML; it blocks entity
