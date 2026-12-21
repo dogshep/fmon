@@ -18,7 +18,8 @@ from fmon.devices.models import ACTIVE, Device
 from fmon.scope import platform_scope
 from fmon.vendors.base import from_json
 
-from .models import ADVISORY, ALL, DEVICE, Match, RecalcRequest
+from . import marks
+from .models import ADVISORY, ALL, DEVICE, Mark, Match, RecalcRequest
 from .rules import decide
 
 # Taken requests are kept a while for troubleshooting, then removed.
@@ -107,6 +108,7 @@ def _device(device_id, catalogue, now, current):
         _write(device, advisory, standard, now)
         seen.add(advisory.pk)
     Match.objects.filter(device=device).exclude(advisory_id__in=seen).delete()
+    marks.clear_outdated(Mark.objects.filter(device=device))
     Device.objects.filter(pk=device.pk).update(checked_generation=current)
 
 
@@ -119,6 +121,7 @@ def _advisory(advisory_id, catalogue, now):
     for device in devices:
         _write(device, advisory, standard, now)
     Match.objects.filter(advisory=advisory).exclude(device__in=devices).delete()
+    marks.clear_outdated(Mark.objects.filter(advisory=advisory))
 
 
 def _all(catalogue, now, current):

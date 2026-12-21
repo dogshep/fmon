@@ -10,7 +10,7 @@ from fmon.access import SIGNED_IN, access
 from fmon.accounts.models import User
 from fmon.clients import permissions as p
 from fmon.clients import services as client_services
-from fmon.matching import export, results
+from fmon.matching import export, marks, results
 from fmon.matching.fixall import fix_all
 from fmon.matching.models import AFFECTED, CONDITIONAL, OLDER_BRANCH, UNKNOWN, Match
 from fmon.vendors.base import find_model, from_json
@@ -186,18 +186,29 @@ def device_detail(request, device_id):
         "fix": _fix_all(device, matches),
         "changes": changes,
         "can_manage": p.allows(request.user, p.DEVICE_MANAGE, device.client),
+        "can_mark": p.allows(request.user, p.MATCH_MARK, device.client),
     }
     return render(request, "devices/detail.html", context)
 
 
 def _matches(device):
-    """Every stored match of the device with what it shows, worst first."""
-    found = [
-        {"advisory": row.advisory, "shown": results.shown(device, row.advisory)}
-        for row in Match.objects.filter(device=device).select_related(
-            "advisory", "advisory__current_revision"
+    """Every stored match of the device with what it shows and its newest mark, worst first."""
+    latest = marks.latest(device)
+    found = []
+    for row in Match.objects.filter(device=device).select_related(
+        "advisory", "advisory__current_revision"
+    ):
+        mark = latest.get(row.advisory_id)
+        found.append(
+            {
+                "advisory": row.advisory,
+                "shown": results.shown(device, row.advisory),
+                "match": row,
+                "markable": row.result in marks.MARKABLE,
+                "mark": mark,
+                "mark_state": marks.state(mark) if mark else None,
+            }
         )
-    ]
     found.sort(key=lambda m: (results.ORDER.index(m["shown"].result), m["advisory"].source_id))
     return found
 

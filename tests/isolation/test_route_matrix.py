@@ -16,6 +16,7 @@ from fmon.clients.models import RoleAssignment
 from fmon.credentials import services as credentials
 from fmon.devices import importing as device_import
 from fmon.matching import recalc
+from fmon.matching.models import Match
 from fmon.scope import platform_scope
 from tests.accounts.helpers import enrol
 from tests.conftest import make_user
@@ -73,6 +74,7 @@ ROUTES = {
     "device_edit": ("device", {"GET": WRITERS, "POST": WRITERS}),
     "device_archive": ("device", {"GET": WRITERS, "POST": WRITERS}),
     "device_restore": ("device", {"POST": WRITERS}),
+    "match_mark": ("match", {"GET": WRITERS, "POST": WRITERS}),
     "feeds": (None, {"GET": PLATFORM}),
     "feeds_settings": (None, {"POST": PLATFORM}),
     "feeds_refresh": (None, {"POST": PLATFORM}),
@@ -135,6 +137,11 @@ class World:
                 for client in clients
             )
         recalc.process_queue(limit=None)
+        with platform_scope():
+            self.a_match, self.b_match = (
+                Match.objects.get(device=device, advisory=self.advisory)
+                for device in (self.a_device, self.b_device)
+            )
 
     def browser(self, role):
         user = self.users[role]
@@ -158,6 +165,8 @@ class World:
             return found.client_id, found.pk
         if kind == "device":
             return (self.a_device if which == "a" else self.b_device).pk
+        if kind == "match":
+            return (self.a_match if which == "a" else self.b_match).pk
         return (self.a_member if which == "a" else self.b_member).pk
 
     def path(self, name, kind, target):

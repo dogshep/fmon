@@ -35,7 +35,7 @@
   {% if matches %}<p><a href="{% url 'device_export' device.pk %}">Export as CSV</a></p>{% endif %}
   {% if matches %}
     <table class="wide" aria-label="Advisories for this device">
-      <thead><tr><th scope="col">Advisory</th><th scope="col">Result</th><th scope="col">Fixed in</th><th scope="col">Based on</th></tr></thead>
+      <thead><tr><th scope="col">Advisory</th><th scope="col">Result</th><th scope="col">Fixed in</th><th scope="col">Based on</th><th scope="col">Mark</th></tr></thead>
       <tbody>
         {% for item in matches %}
           <tr>
@@ -43,6 +43,7 @@
             <td><span class="result-{{ item.shown.result }}">{{ item.shown.label }}</span>{% if item.shown.reason_text %}: {{ item.shown.reason_text }}{% endif %}</td>
             <td>{{ item.shown.fixed_version|default:"No fix named" }}{% if item.shown.fixed_other_branch %} (on another branch){% endif %}</td>
             <td>Advisory revision {{ item.shown.revision_number }} of {{ item.shown.revision_at|date:"Y-m-d H:i" }} UTC{% if item.shown.ranges_from == "nvd" %}, version ranges from NVD{% endif %}; version {{ item.shown.device_version|default:"not given" }}</td>
+            <td>{% if item.mark %}{% include "matches/mark_text.html" with mark=item.mark state=item.mark_state %}{% endif %}{% if can_mark and item.markable and device.status == "active" %}<a href="{% url 'match_mark' item.match.pk %}">{% if item.mark_state == "in_force" %}Change or clear{% else %}Mark as handled{% endif %}</a>{% endif %}</td>
           </tr>
         {% endfor %}
       </tbody>
