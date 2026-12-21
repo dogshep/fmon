@@ -60,10 +60,10 @@
       "branches": [
        {
         "category": "product_version_range",
-        "name": "7.2 all versions",
+        "name": "7.2 some versions",
         "product": {
-         "name": "FortiOS 7.2 all versions",
-         "product_id": "FortiOS 7.2 all versions",
+         "name": "FortiOS 7.2 some versions",
+         "product_id": "FortiOS 7.2 some versions",
          "product_identification_helper": {
           "model_numbers": [
            "FortiGate-40F",
@@ -91,7 +91,7 @@
    "cve": "CVE-2099-0002",
    "product_status": {
     "known_affected": [
-     "FortiOS 7.2 all versions"
+     "FortiOS 7.2 some versions"
     ],
     "known_not_affected": [
      "FortiOS-7.2.9"
@@ -109,7 +109,7 @@
    "scores": [
     {
      "products": [
-      "FortiOS 7.2 all versions"
+      "FortiOS 7.2 some versions"
      ],
      "cvss_v3": {
       "version": "3.1",

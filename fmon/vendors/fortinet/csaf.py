@@ -28,6 +28,8 @@ _REMEDIATION = re.compile(
     r"^\s*(?P<product>[\w-]+)\s+(?P<branch>\d+\.\d+)\s*:\s*upgrade to\s+(?P<version>v?[\d.]+)",
     re.I | re.M,
 )
+# A whole branch, as Fortinet writes it for branches that get no fix: "FortiOS 7.2 all versions".
+_WHOLE_BRANCH = re.compile(r"(?:^|\s)v?(\d{1,3})\.(\d{1,3})\s+all\s+versions\s*$", re.I)
 _AFFECTED_LISTS = ("known_affected", "first_affected", "last_affected")
 _FIXED_LISTS = ("known_not_affected", "fixed", "first_fixed")
 
@@ -65,9 +67,34 @@ def _range(text):
     return Interval(start, start_inclusive, end, end_inclusive)
 
 
+def _whole_branch(text):
+    """``7.2 all versions`` as every version from 7.2.0 up to, not including, 7.3.0."""
+    found = _WHOLE_BRANCH.search(text)
+    if not found:
+        return None
+    major, minor = (int(part) for part in found.groups())
+    return Interval(f"{major}.{minor}.0", True, f"{major}.{minor + 1}.0", False)
+
+
+def _cap_at_fix(interval, fixes):
+    """End a whole-branch interval before the lowest fix the advisory names on that branch."""
+    start = versions.parse(interval.start)
+    on_branch = sorted(
+        parsed
+        for parsed in (versions.parse(fix) for fix in fixes)
+        if not isinstance(parsed, Unparsed) and parsed[:2] == start[:2]
+    )
+    if not on_branch:
+        return interval
+    return Interval(interval.start, True, versions.text(on_branch[0]), False, interval.status)
+
+
 def _leaf_value(leaf):
-    """("range", Interval) or ("version", text) for a product tree entry."""
+    """("range", Interval), ("branch", Interval) or ("version", text) for a product tree entry."""
     name = leaf.leaf_name or leaf.product_id
+    whole = _whole_branch(name)
+    if whole is not None:
+        return "branch", whole
     if leaf.category == "product_version_range" or _BOUND.search(name):
         return "range", _range(name)
     return "version", _check(name.strip())
@@ -104,6 +131,7 @@ def parse(document):
         return Rejected(str(error))
 
     intervals = defaultdict(list)
+    whole_branches = set()
     fixed = defaultdict(list)
     models = defaultdict(list)
     scores = defaultdict(list)
@@ -138,6 +166,8 @@ def parse(document):
                 if affected:
                     if kind == "version":
                         value = Interval(value, True, value, True)
+                    elif kind == "branch":
+                        whole_branches.add(value)
                     intervals[product].append(value)
                     models[product] += _model_names(leaf)
                 elif kind == "version":
@@ -170,11 +200,15 @@ def parse(document):
             stated = stated_fixes.get((product, branch))
             if stated is None or stated == version:
                 kept.append(version)
+        listed = [
+            _cap_at_fix(i, kept) if i in whole_branches else i
+            for i in dict.fromkeys(intervals[product])
+        ]
         best = max(scores[product], default=(None, ""))
         statuses.append(
             ProductStatus(
                 product=product,
-                intervals=tuple(dict.fromkeys(intervals[product])),
+                intervals=tuple(dict.fromkeys(listed)),
                 fixed=tuple(kept),
                 models=tuple(dict.fromkeys(models[product])),
                 score=best[0],

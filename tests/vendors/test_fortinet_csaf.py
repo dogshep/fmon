@@ -3,7 +3,11 @@
 import json
 from datetime import UTC, datetime
 from pathlib import Path
+from types import SimpleNamespace
 
+import pytest
+
+from fmon.matching import rules
 from fmon.vendors import get
 from fmon.vendors.base import AFFECTED, Interval, Problem, Rejected, StandardAdvisory
 
@@ -73,8 +77,41 @@ def test_unreadable_range_is_a_problem():
     assert isinstance(standard, StandardAdvisory)
     assert standard.problems and isinstance(standard.problems[0], Problem)
     assert standard.problems[0].product == "FortiOS"
-    assert "7.2 all versions" in standard.problems[0].reason
+    assert "7.2 some versions" in standard.problems[0].reason
     assert all(p.product != "FortiOS" for p in standard.products)
+
+
+def test_whole_branch_is_every_version_on_it():
+    standard = parse("all-versions.json")
+    assert standard.problems == ()
+    status = product(standard, "FortiOS")
+    assert status.intervals == (
+        Interval("7.2.0", True, "7.2.8", True, AFFECTED),
+        # "7.0 all versions", no fix named on 7.0
+        Interval("7.0.0", True, "7.1.0", False, AFFECTED),
+        # "6.4 all versions" with 6.4.16 named as the fix: ends before the fix
+        Interval("6.4.0", True, "6.4.16", False, AFFECTED),
+    )
+    assert status.fixed == ("7.2.9", "6.4.16")
+
+
+@pytest.mark.parametrize(
+    "version,expected",
+    [
+        ("7.0.0", ("affected", "")),
+        ("7.0.17", ("affected", "")),
+        ("6.4.15", ("affected", "6.4.16")),
+        ("6.4.16", None),
+        ("7.2.8", ("affected", "7.2.9")),
+        ("7.2.9", None),
+        ("7.4.1", None),
+        ("6.2.16", ("older_branch", "6.4.16")),
+    ],
+)
+def test_whole_branch_matches(version, expected):
+    device = SimpleNamespace(product="FortiOS", version=version, model="")
+    found = rules.decide(device, parse("all-versions.json"), fortinet, ranges_available=True)
+    assert (None if found is None else (found.result, found.fixed_version)) == expected
 
 
 def test_no_product_tree_is_rejected():
