@@ -126,3 +126,14 @@ def test_menu_link_only_for_platform_admins(users, admin):
     assert 'href="/feeds"' in admin.get("/advisories").content.decode()
     other = browser_for(users["engineer"])
     assert 'href="/feeds"' not in other.get("/advisories").content.decode()
+
+
+@pytest.mark.parametrize(
+    "key", ["invented\nkey", "invented key", "invented\rkey", "ключ-invented", "x" * 101]
+)
+def test_a_key_that_cannot_travel_in_a_header_is_refused(admin, key):
+    """A line break would make the HTTP library refuse it, quoting the key (T079)."""
+    response = admin.post("/feeds/settings", {"refresh_hours": "6", "nvd_key": key})
+    assert response.status_code == 400
+    assert not stored_settings().nvd_key_set
+    assert key not in response.content.decode()

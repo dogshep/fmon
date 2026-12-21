@@ -139,3 +139,28 @@ def users(clients):
             RoleAssignment.objects.create(user=made[role], client=a, role=role)
     made["unassigned"] = make_user("nobody@example.com")
     return made
+
+
+@pytest.fixture(scope="session", autouse=True)
+def no_device_contact():
+    """Note every feed request and refuse connections away from this machine (FR-025)."""
+    from tests import network_guard
+
+    with pytest.MonkeyPatch.context() as patch:
+        network_guard.install(patch)
+        yield
+
+
+def pytest_sessionfinish(session, exitstatus):
+    """The whole run asked only source hosts for anything; otherwise the run fails."""
+    from tests import network_guard
+
+    wrong = network_guard.wrong()
+    if wrong:
+        reporter = session.config.pluginmanager.get_plugin("terminalreporter")
+        if reporter:
+            reporter.ensure_newline()
+            reporter.write_line("Requests to hosts that are not source hosts:", red=True)
+            for source, _host, url in wrong[:20]:
+                reporter.write_line(f"  {source}: {url}", red=True)
+        session.exitstatus = pytest.ExitCode.TESTS_FAILED

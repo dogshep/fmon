@@ -226,3 +226,19 @@ def test_import_page_explains_each_column(clients, engineer):
     for column in importing.COLUMNS:
         assert f"<code>{column}</code>" in page
     assert "/devices/template.xlsx" in page and "/devices/template.csv" in page
+
+
+def test_an_excel_file_that_unpacks_too_large_is_refused_before_reading():
+    """A small .xlsx can unpack to gigabytes of shared strings (T079)."""
+    import io
+    import zipfile
+
+    from fmon.devices.importing import MAX_UNPACKED, ImportRefused, read
+
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr("xl/sharedStrings.xml", b"\0" * (MAX_UNPACKED + 1))
+    data = buffer.getvalue()
+    assert len(data) < importing.MAX_BYTES
+    with pytest.raises(ImportRefused, match="unpacked"):
+        read(data)

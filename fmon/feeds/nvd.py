@@ -131,7 +131,7 @@ def read(body):
     """An NVD API 2.0 response: (records, start index, results on the page, total)."""
     try:
         data = json.loads(body)
-    except (ValueError, UnicodeDecodeError):
+    except (ValueError, UnicodeDecodeError, RecursionError):
         raise NvdError("the NVD response is not JSON") from None
     if not isinstance(data, dict) or not isinstance(data.get("vulnerabilities"), list):
         raise NvdError("the NVD response has no vulnerabilities list")

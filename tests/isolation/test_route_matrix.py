@@ -80,6 +80,23 @@ ROUTES = {
     "feeds_refresh": (None, {"POST": PLATFORM}),
     "feeds_import": (None, {"GET": PLATFORM, "POST": PLATFORM}),
 }
+# The templates Feature 2 added, for the checks that must cover them.
+TEMPLATES_OF_FEATURE_2 = (
+    "advisories/detail.html",
+    "advisories/list.html",
+    "devices/archive.html",
+    "devices/batch.html",
+    "devices/detail.html",
+    "devices/form.html",
+    "devices/import.html",
+    "devices/list.html",
+    "feeds/_freshness.html",
+    "feeds/import.html",
+    "feeds/status.html",
+    "fleet/summary.html",
+    "matches/mark.html",
+    "matches/mark_text.html",
+)
 # Targets addressed by their client and their own ID.
 PAIRS = {"credential", "batch"}
 # Targets that exist for every signed-in user.
@@ -285,3 +302,58 @@ def check(world, browser, name, method, role):
         body = text_of(response)
         assert [text for text in hidden if text in body] == []
     assert [text for text in hidden if text in missing.content.decode(errors="replace")] == []
+
+
+# Pages a user can open that summarise devices: a count there could tell them how
+# many devices another client has. Each is opened before and after the hidden
+# client gains devices that the same advisory affects; the answer must not move.
+COUNT_ROLES = ("client_admin", "engineer", "viewer", "unassigned", "other")
+# The audit log grows with the user's own requests, and the workbook carries the
+# time it was built, so these change between the two visits by design.
+CHANGING = {"audit", "audit_export", "device_template_xlsx"}
+
+
+def readable(name, role):
+    kind, allowed = ROUTES[name]
+    if "GET" not in allowed or name in CHANGING:
+        return False
+    if kind in (None, "advisory"):
+        return role in allowed["GET"]
+    if role == "unassigned":
+        return False
+    return role_on(role, "b" if role == "other" else "a") in allowed["GET"]
+
+
+def answers(world, browser, role):
+    own = "b" if role == "other" else "a"
+    found = {}
+    for name in sorted(ROUTES):
+        if not readable(name, role):
+            continue
+        kind, _ = ROUTES[name]
+        target = None if kind is None else world.target(kind, own)
+        response = browser.get(world.path(name, kind, target))
+        body = re.sub(r'value="[A-Za-z0-9]{64}"', "", text_of(response))
+        found[name] = (response.status_code, body)
+    return found
+
+
+@pytest.mark.parametrize("role", COUNT_ROLES)
+def test_no_count_of_another_client(world, role):
+    browser = world.browser(role)
+    before = answers(world, browser, role)
+    hidden = world.a if role == "other" else world.b
+    with platform_scope():
+        for number in range(5):
+            matching_helpers.created_device(hidden, f"hidden-extra-{number}")
+    recalc.process_queue(limit=None)
+    after = answers(world, browser, role)
+    assert {"advisory", "advisory_export", "fleet", "fleet_export"} <= set(before)
+    changed = [name for name in before if before[name] != after[name]]
+    assert changed == [], [(n, diff(before[n][1], after[n][1])) for n in changed]
+
+
+def diff(one, two):
+    import difflib
+
+    return list(difflib.unified_diff(one.splitlines(), two.splitlines(), n=0))[:12]

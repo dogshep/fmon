@@ -130,3 +130,14 @@ def test_the_real_transport_checks_certificates():
 
 def test_raw_is_what_transports_answer():
     assert Raw(200, {}, io.BytesIO(b"")).status == 200
+
+
+def test_a_header_the_library_refuses_does_not_quote_the_key(caplog):
+    """http.client refuses a header value with a line break, quoting it (T079)."""
+    from fmon.feeds.http import UrllibTransport
+
+    key = "invented\nkey-0123"
+    with pytest.raises(FetchError) as raised:
+        client(UrllibTransport(), api_key=key).get(URL)
+    assert "invented" not in str(raised.value)
+    assert all("invented" not in str(e.details) for e in fetched())

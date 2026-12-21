@@ -8,6 +8,7 @@ from django.shortcuts import render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
+from fmon import vendors
 from fmon.access import access
 from fmon.advisories.models import AdvisorySource, FeedSettings, RefreshRun
 from fmon.audit.record import record
@@ -23,6 +24,7 @@ RECENT_RUNS = 20
 def _page(request, **extra):
     context = {
         "sources": AdvisorySource.objects.order_by("key"),
+        "vendor_keys": vendors.keys(),
         "settings": FeedSettings.objects.get(id=1),
         "runs": RefreshRun.objects.select_related("started_by").order_by("-started_at")[
             :RECENT_RUNS

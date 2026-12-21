@@ -20,7 +20,6 @@ from fmon.advisories.models import (
     FETCH,
     KEV,
     NVD,
-    PALOALTO,
     PENDING,
     RUNNING,
     Advisory,
@@ -48,7 +47,11 @@ NO_CSAF = (
     "The vendor offers no CSAF file for this advisory, so its version ranges are not available."
 )
 UNREADABLE_FILE = "The vendor's file for this advisory could not be read: {}"
-ALL = ("fortinet", PALOALTO, NVD, KEV)
+
+
+def all_sources():
+    """Every source: the registered vendors, then NVD and KEV."""
+    return (*vendors.keys(), NVD, KEV)
 
 
 class Stopped(Exception):
@@ -354,7 +357,7 @@ def run(
     sleep=None,
 ):
     """One refresh of the named sources (all by default); returns the RefreshRun."""
-    wanted = tuple(sources or ALL)
+    wanted = tuple(sources or all_sources())
     refresh_run = _start(trigger, started_by)
     calls = _Calls(transport, stop, actor, sleep)
     now = timezone.now()
@@ -362,9 +365,7 @@ def run(
         last_nvd = AdvisorySource.objects.get(key=NVD).last_success_at
     try:
         vendor_results = [
-            _collect_vendor(calls, vendors.get(key))
-            for key in ("fortinet", PALOALTO)
-            if key in wanted
+            _collect_vendor(calls, vendors.get(key)) for key in vendors.keys() if key in wanted
         ]
         results = list(vendor_results)
         if NVD in wanted:
@@ -435,7 +436,7 @@ def sweep(*, transport=None, stop=None, actor=SYSTEM):
     now = timezone.now()
     results = []
     try:
-        for key in ("fortinet", PALOALTO):
+        for key in vendors.keys():
             vendor = vendors.get(key)
             collected = Collected(key)
             known = _known(key)

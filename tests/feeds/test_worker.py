@@ -173,3 +173,25 @@ def test_worker_command_shows_progress_lines(monkeypatch):
     monkeypatch.setattr(logger, "level", logger.level)
     call_command("worker")
     assert logger.isEnabledFor(logging.INFO)
+
+
+def test_a_failed_pass_logs_the_type_and_place_but_not_the_text(monkeypatch, caplog):
+    """Exception text can carry data, such as a key or a row; the log gets neither (T079)."""
+    import logging
+
+    worker = make(Fake())
+    secret = "-".join(("invented", "secret", "in", "the", "message"))
+
+    def fail():
+        worker.stopping = True
+        raise ValueError(secret)
+
+    monkeypatch.setattr(worker, "tick", fail)
+    monkeypatch.setattr(signal, "signal", lambda *args: None)
+    with caplog.at_level(logging.ERROR, logger="fmon.worker"):
+        worker.run()
+    logged = "\n".join(record.getMessage() for record in caplog.records)
+    logged += "".join(str(record.exc_info) for record in caplog.records if record.exc_info)
+    assert "ValueError" in logged
+    assert "test_worker.py" in logged
+    assert secret not in logged

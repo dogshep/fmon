@@ -42,7 +42,7 @@ class Outcome:
 def _json(data):
     try:
         return json.loads(data)
-    except (ValueError, UnicodeDecodeError):
+    except (ValueError, UnicodeDecodeError, RecursionError):
         return None
 
 

@@ -1,4 +1,4 @@
-# Handoff (2026-12-20, after the quickstart run)
+# Handoff (2026-12-21, feature 2 polish)
 
 ## Done
 - Vision, roadmap, constitution 1.0.0, feature 1 spec, plan and tasks.
@@ -118,9 +118,35 @@ User story 5 (T055 to T062) is built: device pages and spreadsheet import.
 - Exports (`fmon/matching/export.py`) build their rows in the request, in the user's scope, and
   record `report.exported` once per client in the file, or once platform-wide when empty.
 
+## User story 4 and fixes after it (2026-12-21)
+- Marks (`fmon/matching/marks.py`, `/matches/<id>/mark`): mitigated or risk accepted, with a
+  reason and an optional review date. A revision that changes only the score or notes keeps a
+  mark; a change to the device's version or the advisory's ranges clears it.
+- "FortiOS 7.2 all versions" is read as the whole branch, capped at a named fix (PR 16).
+  `fmon feeds reparse` reads stored vendor files again with the current parsers (PR 17).
+
+## Phase 8, polish (T075 to T082, 2026-12-21)
+- Route matrix: every page, exports included, must not change when another client gains
+  devices (no counts leak). Filter forms are checked to work without JavaScript.
+- `tests/network_guard.py`, installed for the whole test run from `tests/conftest.py`: notes
+  every feed request and fails the run if one went to a host that is not a source's; refuses
+  socket connections away from the test machine. A new test that needs a real network
+  connection will fail by design.
+- Constitution and security review:
+  [constitution-review.md](../specs/002-cve-matching/checklists/constitution-review.md). Five
+  findings fixed; three open items for the maintainer.
+- ADRs 4 to 6: the worker as the only service with network, where version ranges come from,
+  big pages read one table at a time.
+- Vendor source keys now come from the registry (`fmon.vendors.keys()`) in refresh, the
+  `fmon feeds` command and the feeds page.
+
 ## Next
-US4 (marks), as in `specs/002-cve-matching/tasks.md`. Confirm on Hestia that older Fortinet
-advisories get NVD ranges after a full refresh.
+- T083: run every scenario in `specs/002-cve-matching/quickstart.md` on a connected host,
+  including one real refresh, and record it in `checklists/quickstart-run.md`. The cloud
+  sessions cannot reach the vendor sites.
+- Confirm on Hestia that older Fortinet advisories get NVD ranges after a full refresh, and run
+  `fmon feeds reparse` once after pulling.
+- Then feature 3, the FortiManager connector.
 
 - Every view needs `@access(...)` from `fmon.access`, or it is refused.
 - Every new route goes in `ROUTES` in `tests/isolation/test_route_matrix.py`.

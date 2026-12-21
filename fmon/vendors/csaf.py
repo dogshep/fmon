@@ -16,7 +16,7 @@ def load(document):
     elif isinstance(document, bytes | str):
         try:
             data = json.loads(document)
-        except (ValueError, UnicodeDecodeError) as error:
+        except (ValueError, UnicodeDecodeError, RecursionError) as error:
             raise CsafError(f"not JSON: {error}") from None
     else:
         raise CsafError("not a document")
@@ -175,5 +175,5 @@ def as_json(body):
     rejects it with a reason)."""
     try:
         return json.loads(body)
-    except (ValueError, UnicodeDecodeError):
+    except (ValueError, UnicodeDecodeError, RecursionError):
         return body
